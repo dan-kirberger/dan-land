@@ -37,6 +37,7 @@ Plex Media Server isn't reachable over Tailscale; client access goes through ple
 
 ### Smart home
 - Home Assistant: a few chosen entities (doors, temps, cameras?) via HA's REST/websocket API + long-lived token
+- Frigate: camera up/down + recent detections via its HTTP API (`/api/stats`, events). See [06-frigate.md](06-frigate.md)
 
 ### Quality-of-life
 - Link tiles for everything not worth a full integration (replaces Heimdall)

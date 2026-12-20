@@ -24,6 +24,7 @@ A personal hub / mega-dashboard for Dan's Unraid homelab: read-only live data fr
 ## Conventions
 
 - Planning docs live in `plan/` — one markdown file per topic, numbered for ordering. Check `plan/00-overview.md` for current status/roadmap and update it as work lands.
+- **This repo is public.** Never commit details of Dan's actual setup (IPs, tailnet names, indexers, camera layouts, config exports). Those go in the private `homelab-state` repo, and secrets go in neither (see `plan/05-arr-management.md`).
 - Secrets and environment-specific URLs come from env vars only. Document every new env var in `.env.example` with a comment.
 - Server-side code talks to Unraid services; the browser talks only to this app. Don't leak internal LAN URLs or service tokens to the client — integration calls go through route handlers / server components.
 - Each Unraid service integration is its own module under `src/lib/integrations/` so they can be added/removed independently. See `plan/03-dashboard-ideas.md` for the integration wishlist.

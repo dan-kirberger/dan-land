@@ -39,10 +39,17 @@ Key rule: the browser only ever talks to dan-land. All service credentials and L
 - [x] Integration module pattern under `src/lib/integrations/` (`IntegrationResult`: disabled / unreachable / ok)
 - ~~Plex direct integration~~ — cut 2026-07-02, not tailnet-reachable (see note above); Tautulli replaces it
 - [x] Client/fetcher layer for SABnzbd, Seerr, Tautulli, Radarr, Sonarr
-- [ ] Card components for all five (not started)
-- [ ] Dashboard grid wired up to the five cards (`page.tsx` currently still references the deleted Plex cards and does not build)
-- [ ] `.env.example` updated for the five services (still has stale Plex vars)
-- See [plan/04-todo.md](04-todo.md) for the concrete task list.
+- [x] Card components for all five
+- [x] Dashboard grid wired up to the five cards
+- [x] `.env.example` updated for the five services
+- [ ] Verified against live data in a local Docker run
+- See [plan/04-todo.md](04-todo.md) for the concrete task list (tracked as GitHub issues).
+
+### Homelab management (beside the app, not in it)
+- [ ] Private `homelab-state` repo for config records (Dan creating it, 2026-12-20). Secrets never in git, see [05-arr-management.md](05-arr-management.md)
+- [ ] Snapshot/management tooling on Unraid (mechanism TBD)
+- [ ] Evaluate Recyclarr; first goal: block Dolby Vision without HDR fallback (Profile 5)
+- [ ] Frigate config rework, see [06-frigate.md](06-frigate.md)
 
 ### Someday / maybe
 - Android TV companion app (see parking-lot notes in [03-dashboard-ideas.md](03-dashboard-ideas.md)) — build the web app API-first so this stays easy
@@ -59,6 +66,8 @@ Key rule: the browser only ever talks to dan-land. All service credentials and L
 | [01-plex-auth.md](01-plex-auth.md) | **Parked** — Plex PIN auth design, kept for if auth is ever needed |
 | [02-deployment.md](02-deployment.md) | Docker image, GitHub Actions, Unraid deploy/update flow |
 | [03-dashboard-ideas.md](03-dashboard-ideas.md) | Integration wishlist and ideas parking lot |
-| [04-todo.md](04-todo.md) | Concrete near-term todo list (working doc, updated as tasks land) |
+| [04-todo.md](04-todo.md) | Map of open GitHub issues (status lives on the issues) |
+| [05-arr-management.md](05-arr-management.md) | Managing *arr config safely: private `homelab-state` repo, change protocol, Recyclarr, Dolby Vision P5 avoidance |
+| [06-frigate.md](06-frigate.md) | Getting Frigate camera monitoring working again; overlap with house-watcher |
 
 Update the checkboxes above as work lands; add new numbered docs for new topics.
