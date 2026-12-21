@@ -1,22 +1,31 @@
-# Reference compose for running dan-land on Unraid (Compose Manager plugin),
-# or as documentation of the intended container config for a manual Docker template.
-# See plan/02-deployment.md.
+# Reference compose for running dan-land on Unraid (Compose Manager plugin).
+# Prefer unraid/dan-land.xml for Unraid 7's built-in "Use Tailscale" + Serve.
+# See README.md and plan/02-deployment.md.
 
 services:
   dan-land:
-    image: ghcr.io/OWNER/dan-land:latest # set OWNER to the GitHub user/org
+    image: ghcr.io/dan-kirberger/dan-land:latest
     container_name: dan-land
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "8795:3000"
+    volumes:
+      - /mnt/user/appdata/dan-land:/data
     environment:
-      PLEX_CLIENT_ID: ${PLEX_CLIENT_ID}
-      SESSION_SECRET: ${SESSION_SECRET}
-      APP_URL: ${APP_URL}
-      PLEX_ALLOWED_USERS: ${PLEX_ALLOWED_USERS}
-      PLEX_SERVER_URL: ${PLEX_SERVER_URL}
-    # Join the same custom network as Plex/other services to reach them by
-    # container name instead of host IPs:
+      TZ: ${TZ:-America/Chicago}
+      # All integrations are optional — unset ones stay hidden/unconfigured.
+      TAUTULLI_URL: ${TAUTULLI_URL:-}
+      TAUTULLI_API_KEY: ${TAUTULLI_API_KEY:-}
+      SABNZBD_URL: ${SABNZBD_URL:-}
+      SABNZBD_API_KEY: ${SABNZBD_API_KEY:-}
+      RADARR_URL: ${RADARR_URL:-}
+      RADARR_API_KEY: ${RADARR_API_KEY:-}
+      SONARR_URL: ${SONARR_URL:-}
+      SONARR_API_KEY: ${SONARR_API_KEY:-}
+      SEERR_URL: ${SEERR_URL:-}
+      SEERR_API_KEY: ${SEERR_API_KEY:-}
+    # Join the same custom network as your media containers to reach them by
+    # container name (e.g. http://tautulli:8181) instead of host IPs:
     # networks: [homelab]
 
 # networks:

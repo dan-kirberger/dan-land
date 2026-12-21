@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<!--
+  Unraid Docker template for dan-land.
+  Install: in the Unraid terminal,
+    wget -O /boot/config/plugins/dockerMan/templates-user/my-dan-land.xml https://raw.githubusercontent.com/dan-kirberger/dan-land/main/unraid/dan-land.xml
+  then Docker tab -> Add Container -> Template: dan-land. See README.md.
+-->
+<Container version="2">
+  <Name>dan-land</Name>
+  <Repository>ghcr.io/dan-kirberger/dan-land:latest</Repository>
+  <Registry>https://github.com/dan-kirberger/dan-land/pkgs/container/dan-land</Registry>
+  <Network>bridge</Network>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/dan-kirberger/dan-land/issues</Support>
+  <Project>https://github.com/dan-kirberger/dan-land</Project>
+  <Overview>Read-only personal dashboard for your Unraid homelab — live cards for Plex (via Tautulli), SABnzbd, Seerr, Radarr, and Sonarr. Runs on LAN/Tailscale only with no login; never expose publicly.</Overview>
+  <Category>Tools: Status:</Category>
+  <WebUI>http://[IP]:[PORT:3000]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/dan-kirberger/dan-land/main/unraid/dan-land.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/dan-kirberger/dan-land/main/unraid/icon.png</Icon>
+  <ExtraParams/>
+  <PostArgs/>
+  <!-- Unraid 7 "Use Tailscale": the container joins the tailnet as its own device and
+       Tailscale Serve gives it https://dan-land.<tailnet>.ts.net.
+       Needs MagicDNS + HTTPS certificates enabled for the tailnet. -->
+  <TailscaleEnabled>true</TailscaleEnabled>
+  <TailscaleHostname>dan-land</TailscaleHostname>
+  <TailscaleIsExitNode>false</TailscaleIsExitNode>
+  <TailscaleSSH>false</TailscaleSSH>
+  <TailscaleUserspaceNetworking>true</TailscaleUserspaceNetworking>
+  <TailscaleLANAccess>false</TailscaleLANAccess>
+  <TailscaleServe>serve</TailscaleServe>
+  <TailscaleServePort>3000</TailscaleServePort>
+  <TailscaleWebUI>https://[hostname][magicdns]/</TailscaleWebUI>
+  <TailscaleStateDir>/data/.tailscale_state</TailscaleStateDir>
+  <Config Name="App data" Target="/data" Default="/mnt/user/appdata/dan-land" Mode="rw" Description="Stores the container's Tailscale state." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/dan-land</Config>
+  <Config Name="Web UI port" Target="3000" Default="8795" Mode="tcp" Description="Plain http on the server's LAN address. The Tailscale https address doesn't need it." Type="Port" Display="always" Required="false" Mask="false">8795</Config>
+  <Config Name="Tautulli URL" Target="TAUTULLI_URL" Default="" Mode="" Description="Optional. e.g. http://192.168.1.10:8181 or http://tautulli:8181 on a shared Docker network. Leave empty to skip." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Tautulli API key" Target="TAUTULLI_API_KEY" Default="" Mode="" Description="Tautulli Settings -> Web Interface -> API Key." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="SABnzbd URL" Target="SABNZBD_URL" Default="" Mode="" Description="Optional. e.g. http://192.168.1.10:8080 or http://sabnzbd:8080. Leave empty to skip." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="SABnzbd API key" Target="SABNZBD_API_KEY" Default="" Mode="" Description="SABnzbd Config -> General -> API Key." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Radarr URL" Target="RADARR_URL" Default="" Mode="" Description="Optional. e.g. http://192.168.1.10:7878 or http://radarr:7878. Leave empty to skip." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Radarr API key" Target="RADARR_API_KEY" Default="" Mode="" Description="Radarr Settings -> General -> API Key." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Sonarr URL" Target="SONARR_URL" Default="" Mode="" Description="Optional. e.g. http://192.168.1.10:8989 or http://sonarr:8989. Leave empty to skip." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Sonarr API key" Target="SONARR_API_KEY" Default="" Mode="" Description="Sonarr Settings -> General -> API Key." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Seerr URL" Target="SEERR_URL" Default="" Mode="" Description="Optional. Overseerr/Jellyseerr-compatible URL, e.g. http://192.168.1.10:5055. Leave empty to skip." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Seerr API key" Target="SEERR_API_KEY" Default="" Mode="" Description="Seerr Settings -> General -> API Key." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Timezone" Target="TZ" Default="America/Chicago" Mode="" Description="For timestamps in logs and cards." Type="Variable" Display="advanced" Required="false" Mask="false">America/Chicago</Config>
+</Container>
