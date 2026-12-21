@@ -31,6 +31,14 @@ npm run dev
 
 Health check endpoint: `GET /api/health` (returns running build version and boolean configured flags for each integration).
 
+### Secret scanning (gitleaks)
+
+This repo uses a tracked Git pre-commit hook (`.githooks/pre-commit`) to block accidental secret commits on Windows, macOS, and Linux, plus a CI check (`.github/workflows/gitleaks.yml`).
+
+- Install `gitleaks`: `winget install Gitleaks.Gitleaks` (Windows), `brew install gitleaks` (macOS), or from [gitleaks releases](https://github.com/gitleaks/gitleaks/releases) (Linux).
+- Enable hooks once per clone: `git config core.hooksPath .githooks` (also runs automatically on `npm install`).
+- Emergency bypass: `SKIP_GITLEAKS=1 git commit ...`.
+
 ## Docs
 
 - [plan/00-overview.md](plan/00-overview.md) — vision, architecture, roadmap
