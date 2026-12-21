@@ -19,11 +19,26 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
+# bash, wget, and ca-certificates are required by Unraid 7's native "Use Tailscale"
+# hook on Alpine containers; su-exec lets the hook initialize as root and then drops
+# the Next.js server process to the non-root `node` user.
+RUN apk add --no-cache bash wget ca-certificates su-exec \
+  && mkdir -p /data
+
 # Standalone output (see next.config.ts) bundles a minimal server + node_modules
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
 
-USER node
+# Build identity (CI passes these; shown in the UI and /api/health). Last so they
+# don't invalidate the layers above.
+ARG APP_VERSION=dev
+ARG APP_COMMIT=
+ENV APP_VERSION=${APP_VERSION} \
+    APP_COMMIT=${APP_COMMIT}
+
+VOLUME /data
 EXPOSE 3000
-CMD ["node", "server.js"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1
+CMD ["su-exec", "node", "node", "server.js"]
