@@ -10,6 +10,14 @@ npm install
 npm run dev
 ```
 
+### Secret scanning (gitleaks)
+
+This repo uses a tracked Git pre-commit hook (`.githooks/pre-commit`) to block accidental secret commits on Windows, macOS, and Linux, plus a CI check (`.github/workflows/gitleaks.yml`).
+
+- Install `gitleaks`: `winget install Gitleaks.Gitleaks` (Windows), `brew install gitleaks` (macOS), or from [gitleaks releases](https://github.com/gitleaks/gitleaks/releases) (Linux).
+- Enable hooks once per clone: `git config core.hooksPath .githooks` (also runs automatically on `npm install`).
+- Emergency bypass: `SKIP_GITLEAKS=1 git commit ...`.
+
 ## Deploy
 
 Pushed to `main` → GitHub Actions builds and publishes `ghcr.io/<owner>/dan-land:latest` → Unraid pulls it. Full flow in [plan/02-deployment.md](plan/02-deployment.md).
