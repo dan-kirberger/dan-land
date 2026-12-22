@@ -5,12 +5,12 @@ Parking lot for what the hub could surface. Each integration becomes a module un
 ## Integration pattern (proposed)
 
 ```ts
-// src/lib/integrations/<name>/client.ts  — server-only fetchers, reads env
+// src/lib/integrations/<name>/client.ts  — server-only fetchers, reads serviceConfig()
 // src/lib/integrations/<name>/types.ts   — response types we actually use
 // src/components/cards/<Name>Card.tsx    — dashboard card, gets data via RSC
 ```
 
-- Every integration degrades gracefully: env var missing → card hidden; service down → card shows "unreachable" instead of breaking the page.
+- Every integration degrades gracefully: not configured → card hidden; service down → card shows "unreachable" instead of breaking the page.
 - Poll-based to start (RSC + periodic client refresh). Websockets/SSE only if a card really needs live data.
 
 ## Wishlist (roughly by expected payoff)

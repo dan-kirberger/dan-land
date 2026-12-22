@@ -6,6 +6,7 @@ Near-term work is tracked as **[GitHub issues](https://github.com/dan-kirberger/
 
 - [#1](https://github.com/dan-kirberger/dan-land/issues/1) Verify M2 media cards against live data in local Docker
 - [#3](https://github.com/dan-kirberger/dan-land/issues/3) Unraid system integration (array, disks, CPU, containers)
+- [#16](https://github.com/dan-kirberger/dan-land/issues/16) Sign in with Google for admin features
 - [#2](https://github.com/dan-kirberger/dan-land/issues/2) First deploy to Unraid (deferred until the app is more mature)
 
 ## Homelab management ([05-arr-management.md](05-arr-management.md), [06-frigate.md](06-frigate.md))

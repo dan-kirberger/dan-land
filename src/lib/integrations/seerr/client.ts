@@ -1,12 +1,11 @@
 // Server-only Seerr (Overseerr-compatible API) fetchers.
 
+import { serviceConfig, type ServiceConfig } from "@/lib/config/services";
 import type { IntegrationResult } from "../types";
-import { asUnreachable, fetchJson, serviceConfig } from "../http";
+import { asUnreachable, fetchJson, wrongApp } from "../http";
 
-const cfg = () => serviceConfig("SEERR");
+const cfg = () => serviceConfig("seerr");
 
-export const seerrEnabled = () => cfg() !== null;
-export const seerrWebUrl = () => cfg()?.baseUrl;
 
 export interface SeerrRequest {
   id: number;
@@ -27,10 +26,20 @@ interface RawRequestPage {
   }[];
 }
 
+const request = <T>(c: ServiceConfig, path: string) =>
+  fetchJson<T>(`${c.baseUrl}/api/v1${path}`, { "X-Api-Key": c.apiKey });
+
+export async function probeSeerr(c: ServiceConfig): Promise<string> {
+  // Unlike /status, this needs a valid key (and makes no calls to GitHub)
+  const { version } = await request<{ version?: string }>(c, "/settings/about");
+  if (!version) throw wrongApp();
+  return version;
+}
+
 async function api<T>(path: string): Promise<T> {
   const c = cfg();
   if (!c) throw new Error("Seerr is not configured");
-  return fetchJson<T>(`${c.baseUrl}/api/v1${path}`, { "X-Api-Key": c.apiKey });
+  return request<T>(c, path);
 }
 
 /** Request objects carry only a tmdbId — titles need a per-item lookup. */
@@ -54,7 +63,7 @@ async function lookupTitle(
 export async function getPendingRequests(): Promise<
   IntegrationResult<{ total: number; requests: SeerrRequest[] }>
 > {
-  if (!seerrEnabled()) return { status: "disabled" };
+  if (!cfg()) return { status: "disabled" };
   try {
     const page = await api<RawRequestPage>(
       "/request?take=8&filter=pending&sort=added",

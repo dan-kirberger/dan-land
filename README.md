@@ -1,6 +1,6 @@
 # dan-land
 
-Personal hub / mega-dashboard for my Unraid homelab. Next.js app, read-only, LAN/Tailscale-only (no login — never expose it publicly), deployed as a Docker container on the Unraid box itself.
+Personal hub / mega-dashboard for my Unraid homelab. Next.js app, read-only, LAN/Tailscale-only (the dashboard has no login — never expose it publicly), deployed as a Docker container on the Unraid box itself.
 
 ## Run it on Unraid
 
@@ -13,23 +13,27 @@ Personal hub / mega-dashboard for my Unraid homelab. Next.js app, read-only, LAN
 
    Then open **Docker → Add Container → Template: `dan-land`**.
 
-2. **Integrations (optional)** — leave all URL / API key fields blank to start with the dashboard shell, or fill in any combination of Tautulli, SABnzbd, Radarr, Sonarr, and Seerr. Click **Apply**.
+2. **Set an admin password** — this protects the Settings page. Click **Apply**.
 
 3. **First start only (Tailscale)** — the template enables Unraid 7's **Use Tailscale** with **Serve** (`https://dan-land.<tailnet>.ts.net`). Open the container log and follow the login URL to add the `dan-land` device to your tailnet, then enable **Disable key expiry** in the Tailscale admin console.
 
 4. **Open it** — visit `https://dan-land.<tailnet>.ts.net` (the container's WebUI link) or `http://<unraid-lan-ip>:8795` on the LAN.
+
+5. **Add your services** — open **Settings**, sign in, and enter the URL and API key for any of Tautulli, SABnzbd, Radarr, Sonarr, and Seerr. **Test** tells you what's wrong before you save. Changes apply immediately.
+
+> **Already running an older version?** Existing URL / API key variables keep working and take priority. To use Settings, add an `ADMIN_PASSWORD` variable to the container. To move a service over, clear both of its variables and enter it in Settings.
 
 > Full deployment details (updates, Docker networks, Compose alternative) live in [plan/02-deployment.md](plan/02-deployment.md).
 
 ## Dev
 
 ```bash
-cp .env.example .env.local   # fill in any integrations you want to test (all optional)
+cp .env.example .env.local   # set ADMIN_PASSWORD, then add services at /settings
 npm install
 npm run dev
 ```
 
-Health check endpoint: `GET /api/health` (returns running build version and boolean configured flags for each integration).
+Endpoints: `GET /api/health` (is dan-land up: build version and which integrations are configured) and `GET /api/status` (live check of each configured service).
 
 ### Secret scanning (gitleaks)
 

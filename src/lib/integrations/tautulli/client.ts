@@ -1,8 +1,9 @@
 // Server-only Tautulli fetchers. Tautulli fronts Plex activity data since the
 // Plex server itself isn't directly reachable (plex.tv handles that handoff).
 
+import { serviceConfig, type ServiceConfig } from "@/lib/config/services";
 import type { IntegrationResult } from "../types";
-import { asUnreachable, fetchJson, serviceConfig } from "../http";
+import { asUnreachable, badKey, fetchJson, wrongApp } from "../http";
 import type {
   TautulliActivityData,
   TautulliRecentData,
@@ -11,27 +12,42 @@ import type {
   TautulliSession,
 } from "./types";
 
-const cfg = () => serviceConfig("TAUTULLI");
+const cfg = () => serviceConfig("tautulli");
 
-export const tautulliEnabled = () => cfg() !== null;
-export const tautulliWebUrl = () => cfg()?.baseUrl;
 
-function apiUrl(cmd: string, params = "") {
-  const c = cfg();
-  if (!c) throw new Error("Tautulli is not configured");
-  return `${c.baseUrl}/api/v2?apikey=${c.apiKey}&cmd=${cmd}${params}`;
+export const tautulliApiUrl = (c: ServiceConfig, cmd: string, params = "") =>
+  `${c.baseUrl}/api/v2?apikey=${encodeURIComponent(c.apiKey)}&cmd=${cmd}${params}`;
+
+async function api<T>(
+  c: ServiceConfig,
+  cmd: string,
+  params?: string,
+): Promise<T> {
+  const { response } = await fetchJson<Partial<TautulliResponse<T>>>(
+    tautulliApiUrl(c, cmd, params),
+  );
+  if (!response) throw wrongApp();
+  // Some versions report a bad key as HTTP 200 with an error in the body
+  if (/apikey/i.test(response.message ?? "")) throw badKey();
+  return response.data;
+}
+
+export async function probeTautulli(c: ServiceConfig): Promise<string> {
+  const { tautulli_version: version } = await api<{
+    tautulli_version?: string;
+  }>(c, "get_tautulli_info");
+  if (!version) throw wrongApp();
+  return version;
 }
 
 export async function getActivity(): Promise<
   IntegrationResult<TautulliSession[]>
 > {
-  if (!tautulliEnabled()) return { status: "disabled" };
+  const c = cfg();
+  if (!c) return { status: "disabled" };
   try {
-    const body =
-      await fetchJson<TautulliResponse<TautulliActivityData>>(
-        apiUrl("get_activity"),
-      );
-    const sessions = (body.response.data.sessions ?? []).map(
+    const data = await api<TautulliActivityData>(c, "get_activity");
+    const sessions = (data.sessions ?? []).map(
       (s): TautulliSession => ({
         id: s.session_key,
         user: s.user,
@@ -52,12 +68,15 @@ export async function getActivity(): Promise<
 export async function getRecentlyAdded(
   count = 12,
 ): Promise<IntegrationResult<TautulliRecentItem[]>> {
-  if (!tautulliEnabled()) return { status: "disabled" };
+  const c = cfg();
+  if (!c) return { status: "disabled" };
   try {
-    const body = await fetchJson<TautulliResponse<TautulliRecentData>>(
-      apiUrl("get_recently_added", `&count=${count}`),
+    const data = await api<TautulliRecentData>(
+      c,
+      "get_recently_added",
+      `&count=${count}`,
     );
-    const items = (body.response.data.recently_added ?? []).map(
+    const items = (data.recently_added ?? []).map(
       (m): TautulliRecentItem => ({
         id: m.rating_key,
         // Episodes/seasons: prefer the show title
