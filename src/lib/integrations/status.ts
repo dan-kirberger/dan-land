@@ -5,15 +5,20 @@ import {
   type ServiceConfig,
 } from "@/lib/config/services";
 import { asIntegrationError } from "./http";
+import { probeHouseWatcher } from "./housewatcher/client";
 import { probeRadarr } from "./radarr/client";
 import { probeSabnzbd } from "./sabnzbd/client";
 import { probeSeerr } from "./seerr/client";
 import { SERVICES, type ServiceId } from "./services";
 import { probeSonarr } from "./sonarr/client";
+import { probeStudio } from "./studio/client";
 import { probeTautulli } from "./tautulli/client";
 import type { CheckResult, ServiceStatus } from "./types";
 
-/** Each probe makes an authenticated call, throws on failure, returns the version. */
+/**
+ * Each probe makes an authenticated call (when the service has a key), throws on
+ * failure, returns the version.
+ */
 const PROBES: Record<
   ServiceId,
   (c: ServiceConfig) => Promise<string | undefined>
@@ -23,6 +28,8 @@ const PROBES: Record<
   seerr: probeSeerr,
   radarr: probeRadarr,
   sonarr: probeSonarr,
+  studio: probeStudio,
+  housewatcher: probeHouseWatcher,
 };
 
 export async function checkService(

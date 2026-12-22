@@ -7,6 +7,8 @@ export const SERVICE_IDS = [
   "seerr",
   "radarr",
   "sonarr",
+  "studio",
+  "housewatcher",
 ] as const;
 
 export type ServiceId = (typeof SERVICE_IDS)[number];
@@ -17,8 +19,8 @@ export interface ServiceInfo {
   summary: string;
   /** Example URL, using the service's default port */
   urlExample: string;
-  /** Where to find the API key in the service's own UI */
-  keyHint: string;
+  /** Where to find the API key in the service's own UI. Null: it has no key. */
+  keyHint: string | null;
 }
 
 export const SERVICES: ServiceInfo[] = [
@@ -57,7 +59,25 @@ export const SERVICES: ServiceInfo[] = [
     urlExample: "http://sonarr:8989",
     keyHint: "Settings → General → API Key",
   },
+  {
+    id: "studio",
+    name: "Studio",
+    summary: "3D printer: current job, progress, and temperatures.",
+    urlExample: "http://studio:8790",
+    keyHint: null,
+  },
+  {
+    id: "housewatcher",
+    name: "House Watcher",
+    summary: "Link to the 3D dollhouse, and whether its devices are live.",
+    urlExample: "http://house-watcher:8000",
+    keyHint: null,
+  },
 ];
+
+/** False for apps that are open on the LAN/tailnet and have no API key. */
+export const usesApiKey = (id: ServiceId) =>
+  SERVICES.some((s) => s.id === id && s.keyHint !== null);
 
 export function isServiceId(value: unknown): value is ServiceId {
   return SERVICE_IDS.includes(value as ServiceId);

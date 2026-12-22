@@ -1,9 +1,14 @@
 import "server-only";
-import { SERVICES, type ServiceId } from "@/lib/integrations/services";
+import {
+  SERVICES,
+  usesApiKey,
+  type ServiceId,
+} from "@/lib/integrations/services";
 import { ConfigStoreError, readConfig, type StoredConfig } from "./store";
 
 export interface ServiceConfig {
   baseUrl: string;
+  /** Empty for services that don't use one */
   apiKey: string;
 }
 
@@ -12,12 +17,15 @@ const trimSlashes = (url: string) => url.trim().replace(/\/+$/, "");
 /**
  * `<ID>_URL` / `<ID>_API_KEY`. If either is set, env vars own the whole service:
  * mixing an env URL with a saved key could send the key to the wrong place.
+ * `apiKey` is undefined when it's missing, and "" when the service has none.
  */
 function envConfig(id: ServiceId): Partial<ServiceConfig> | null {
   const prefix = id.toUpperCase();
   const rawUrl = trimSlashes(process.env[`${prefix}_URL`] ?? "");
   const baseUrl = normalizeUrl(rawUrl) ?? (rawUrl || undefined);
-  const apiKey = process.env[`${prefix}_API_KEY`]?.trim() || undefined;
+  const apiKey = usesApiKey(id)
+    ? process.env[`${prefix}_API_KEY`]?.trim() || undefined
+    : "";
   return baseUrl || apiKey ? { baseUrl, apiKey } : null;
 }
 
@@ -36,7 +44,7 @@ function readConfigOrEmpty(): StoredConfig {
 export function serviceConfig(id: ServiceId): ServiceConfig | null {
   const env = envConfig(id);
   if (env) {
-    return env.baseUrl && env.apiKey
+    return env.baseUrl && env.apiKey !== undefined
       ? { baseUrl: env.baseUrl, apiKey: env.apiKey }
       : null;
   }
@@ -51,7 +59,7 @@ export function missingEnvVar(id: ServiceId): string | null {
   const env = envConfig(id);
   if (!env) return null;
   if (!env.baseUrl) return `${id.toUpperCase()}_URL`;
-  if (!env.apiKey) return `${id.toUpperCase()}_API_KEY`;
+  if (env.apiKey === undefined) return `${id.toUpperCase()}_API_KEY`;
   return null;
 }
 
@@ -111,6 +119,8 @@ export function resolveDraft(
   if (!baseUrl) {
     return { error: "Enter a valid URL, for example http://192.168.1.10:7878." };
   }
+
+  if (!usesApiKey(id)) return { baseUrl, apiKey: "" };
 
   const apiKey = draft.apiKey.trim();
   if (apiKey) {

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { Card, CardSkeleton } from "@/components/cards/Card";
+import { HouseWatcherCard } from "@/components/cards/HouseWatcherCard";
+import { PrinterCard } from "@/components/cards/PrinterCard";
 import { SabnzbdCard } from "@/components/cards/SabnzbdCard";
 import { TautulliNowPlayingCard } from "@/components/cards/TautulliNowPlayingCard";
 import { TautulliRecentlyAddedCard } from "@/components/cards/TautulliRecentlyAddedCard";
@@ -32,8 +35,8 @@ export default function Dashboard() {
                 Dashboard shell is up and running
               </h1>
               <p className="mt-1 text-sm text-zinc-400">
-                Nothing is connected yet. Add a service&apos;s URL and API key
-                in Settings and its card appears here.
+                Nothing is connected yet. Add a service in Settings and its
+                card appears here.
               </p>
             </div>
             <Link
@@ -82,6 +85,8 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-4">
+      {/* Print progress goes stale quickly */}
+      {enabled("studio") && <AutoRefresh />}
       <StatusStrip services={active.map(({ id, name }) => ({ id, name }))} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -115,6 +120,16 @@ export default function Dashboard() {
         {enabled("sonarr") && (
           <Suspense fallback={<CardSkeleton title="Sonarr" />}>
             <SonarrCard />
+          </Suspense>
+        )}
+        {enabled("studio") && (
+          <Suspense fallback={<CardSkeleton title="3D Printer" />}>
+            <PrinterCard />
+          </Suspense>
+        )}
+        {enabled("housewatcher") && (
+          <Suspense fallback={<CardSkeleton title="House Watcher" />}>
+            <HouseWatcherCard />
           </Suspense>
         )}
       </div>

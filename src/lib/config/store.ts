@@ -1,7 +1,11 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
-import { SERVICE_IDS, type ServiceId } from "@/lib/integrations/services";
+import {
+  SERVICE_IDS,
+  usesApiKey,
+  type ServiceId,
+} from "@/lib/integrations/services";
 
 // Settings saved from the UI: one JSON file, plaintext, readable only by the
 // app's user (same approach as Radarr/Sonarr's config.xml). Encrypting it would
@@ -42,10 +46,14 @@ export function readConfig(): StoredConfig {
     const config: StoredConfig = { services: {}, links: {} };
     for (const id of SERVICE_IDS) {
       const service = parsed.services?.[id];
-      if (service?.apiKey && URL.canParse(service.url)) {
+      if (
+        service &&
+        (service.apiKey || !usesApiKey(id)) &&
+        URL.canParse(service.url)
+      ) {
         config.services[id] = {
           url: String(service.url),
-          apiKey: String(service.apiKey),
+          apiKey: String(service.apiKey ?? ""),
         };
       }
       const link = parsed.links?.[id];
