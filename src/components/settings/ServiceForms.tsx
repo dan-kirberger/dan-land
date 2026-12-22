@@ -229,6 +229,16 @@ function ResultMessage({ result }: { result: SettingsResult }) {
   );
 }
 
+// API keys are pasted in, never generated. A type="password" field makes password
+// managers offer to generate or save one, so keys use a text field masked with
+// CSS, plus each manager's opt-out: LastPass, 1Password, Bitwarden, Dashlane.
+const ignoredByPasswordManagers = {
+  "data-lpignore": "true",
+  "data-1p-ignore": "true",
+  "data-bwignore": "true",
+  "data-form-type": "other",
+};
+
 interface FieldProps {
   label: string;
   hint: string;
@@ -252,17 +262,17 @@ function Field({
     <label className="block space-y-1.5">
       <span className="block text-sm text-zinc-300">{label}</span>
       <input
-        type={secret ? "password" : "text"}
+        type="text"
         inputMode={secret ? undefined : "url"}
-        // "new-password" stops browsers filling in the admin password here
-        autoComplete={secret ? "new-password" : "off"}
+        autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
-        className={input}
+        {...(secret && ignoredByPasswordManagers)}
+        className={`${input} ${secret && value ? "[-webkit-text-security:disc]" : ""}`}
       />
       <span className="block text-xs text-zinc-500">{hint}</span>
     </label>
