@@ -46,6 +46,8 @@ export interface TautulliActivityData {
 export interface TautulliRecentData {
   recently_added: {
     rating_key: string;
+    parent_rating_key?: string;
+    grandparent_rating_key?: string;
     title: string;
     parent_title?: string;
     grandparent_title?: string;

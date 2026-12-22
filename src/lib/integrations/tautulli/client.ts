@@ -107,7 +107,8 @@ export async function getRecentlyAdded(
           api<TautulliRecentData>(
             c,
             "get_recently_added",
-            `&count=${count}&media_type=${type}`,
+            // Extra, because several episodes can collapse into one show
+            `&count=${count * 3}&media_type=${type}`,
           ),
         ),
       ),
@@ -117,8 +118,8 @@ export async function getRecentlyAdded(
       .flatMap((data) => data.recently_added ?? [])
       .map(
         (m): TautulliRecentItem => ({
-          id: m.rating_key,
-          // Episodes/seasons: prefer the show title
+          // Episodes, seasons and albums stand for their show or artist
+          id: m.grandparent_rating_key || m.parent_rating_key || m.rating_key,
           title: m.grandparent_title || m.parent_title || m.title,
           mediaType: m.media_type,
           year: m.year ? Number(m.year) : undefined,
@@ -127,6 +128,7 @@ export async function getRecentlyAdded(
         }),
       )
       .sort((a, b) => b.addedAt - a.addedAt)
+      .filter((m, i, all) => all.findIndex((x) => x.id === m.id) === i)
       .slice(0, count);
     return { status: "ok", data: items };
   } catch (err) {
