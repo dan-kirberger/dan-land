@@ -91,27 +91,43 @@ export async function getActivity(): Promise<
   }
 }
 
+// Everything except "other_video": libraries with no metadata (home videos,
+// download folders), where titles are file names and posters are video frames.
+const RECENT_TYPES = ["movie", "show", "artist"];
+
 export async function getRecentlyAdded(
   count = 12,
 ): Promise<IntegrationResult<TautulliRecentItem[]>> {
   const c = cfg();
   if (!c) return { status: "disabled" };
   try {
-    const [data] = await Promise.all([
-      api<TautulliRecentData>(c, "get_recently_added", `&count=${count}`),
+    const [byType] = await Promise.all([
+      Promise.all(
+        RECENT_TYPES.map((type) =>
+          api<TautulliRecentData>(
+            c,
+            "get_recently_added",
+            `&count=${count}&media_type=${type}`,
+          ),
+        ),
+      ),
       requirePlex(c),
     ]);
-    const items = (data.recently_added ?? []).map(
-      (m): TautulliRecentItem => ({
-        id: m.rating_key,
-        // Episodes/seasons: prefer the show title
-        title: m.grandparent_title || m.parent_title || m.title,
-        mediaType: m.media_type,
-        year: m.year ? Number(m.year) : undefined,
-        addedAt: Number(m.added_at) || 0,
-        thumb: m.grandparent_thumb || m.parent_thumb || m.thumb,
-      }),
-    );
+    const items = byType
+      .flatMap((data) => data.recently_added ?? [])
+      .map(
+        (m): TautulliRecentItem => ({
+          id: m.rating_key,
+          // Episodes/seasons: prefer the show title
+          title: m.grandparent_title || m.parent_title || m.title,
+          mediaType: m.media_type,
+          year: m.year ? Number(m.year) : undefined,
+          addedAt: Number(m.added_at) || 0,
+          thumb: m.grandparent_thumb || m.parent_thumb || m.thumb,
+        }),
+      )
+      .sort((a, b) => b.addedAt - a.addedAt)
+      .slice(0, count);
     return { status: "ok", data: items };
   } catch (err) {
     return asUnreachable(err);
