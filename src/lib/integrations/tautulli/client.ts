@@ -3,7 +3,13 @@
 
 import { serviceConfig, type ServiceConfig } from "@/lib/config/services";
 import type { IntegrationResult } from "../types";
-import { asUnreachable, badKey, fetchJson, wrongApp } from "../http";
+import {
+  asUnreachable,
+  badKey,
+  fetchJson,
+  IntegrationError,
+  wrongApp,
+} from "../http";
 import type {
   TautulliActivityData,
   TautulliRecentData,
@@ -13,7 +19,6 @@ import type {
 } from "./types";
 
 const cfg = () => serviceConfig("tautulli");
-
 
 export const tautulliApiUrl = (c: ServiceConfig, cmd: string, params = "") =>
   `${c.baseUrl}/api/v2?apikey=${encodeURIComponent(c.apiKey)}&cmd=${cmd}${params}`;
@@ -32,10 +37,28 @@ async function api<T>(
   return response.data;
 }
 
+/**
+ * When Tautulli loses Plex it still reports success, with empty lists, so
+ * "nothing playing" and "no idea" look the same. Ask it which one it is.
+ */
+async function requirePlex(c: ServiceConfig): Promise<void> {
+  // If this call itself fails, let the caller's main request report why
+  const status = await api<{ connected?: boolean }>(c, "server_status").catch(
+    () => null,
+  );
+  if (status?.connected === false) {
+    throw new IntegrationError(
+      "can't reach Plex",
+      "Tautulli is running, but it can't reach your Plex server. Check that Plex is up, and the Plex address in Tautulli under Settings → Plex Media Server.",
+    );
+  }
+}
+
 export async function probeTautulli(c: ServiceConfig): Promise<string> {
-  const { tautulli_version: version } = await api<{
-    tautulli_version?: string;
-  }>(c, "get_tautulli_info");
+  const [{ tautulli_version: version }] = await Promise.all([
+    api<{ tautulli_version?: string }>(c, "get_tautulli_info"),
+    requirePlex(c),
+  ]);
   if (!version) throw wrongApp();
   return version;
 }
@@ -46,7 +69,10 @@ export async function getActivity(): Promise<
   const c = cfg();
   if (!c) return { status: "disabled" };
   try {
-    const data = await api<TautulliActivityData>(c, "get_activity");
+    const [data] = await Promise.all([
+      api<TautulliActivityData>(c, "get_activity"),
+      requirePlex(c),
+    ]);
     const sessions = (data.sessions ?? []).map(
       (s): TautulliSession => ({
         id: s.session_key,
@@ -71,11 +97,10 @@ export async function getRecentlyAdded(
   const c = cfg();
   if (!c) return { status: "disabled" };
   try {
-    const data = await api<TautulliRecentData>(
-      c,
-      "get_recently_added",
-      `&count=${count}`,
-    );
+    const [data] = await Promise.all([
+      api<TautulliRecentData>(c, "get_recently_added", `&count=${count}`),
+      requirePlex(c),
+    ]);
     const items = (data.recently_added ?? []).map(
       (m): TautulliRecentItem => ({
         id: m.rating_key,
