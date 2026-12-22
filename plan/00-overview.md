@@ -17,6 +17,7 @@ Browser (LAN/Tailscale only) ──> dan-land (Next.js container on Unraid)
                                     │  server-side only
                                     ├──> Tautulli   (Plex activity/library data — see note below)
                                     ├──> SABnzbd, Radarr, Sonarr, Seerr
+                                    ├──> Studio (3D printer status), House Watcher
                                     └──> Unraid host APIs     (system stats, docker)
 ```
 
@@ -58,6 +59,8 @@ Key rule: the browser only ever talks to dan-land. All service credentials and L
 - Android TV companion app (see parking-lot notes in [03-dashboard-ideas.md](03-dashboard-ideas.md)) — build the web app API-first so this stays easy
 
 ### M3 — Mega dashboard
+- [x] 3D printer status card, via Studio's API (Studio owns the MQTT connection to the printer)
+- [x] House Watcher link card, showing whether its devices are demo or live. Real device data waits on Home Assistant ([#11](https://github.com/dan-kirberger/dan-land/issues/11))
 - [ ] More integrations, configurable card layout
 - [x] Health/status strip (which services are up)
 - [ ] Mobile-friendly (this will get used from the couch)

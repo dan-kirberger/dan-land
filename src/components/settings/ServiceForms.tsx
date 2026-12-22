@@ -106,9 +106,15 @@ function ServiceForm({ info, saved, live, onChanged }: ServiceFormProps) {
 
       {saved.envManaged && (
         <p className="rounded-lg bg-zinc-800/60 px-3 py-2 text-xs text-zinc-400">
-          URL and key come from this container&apos;s environment variables.
-          Clear <Code>{info.id.toUpperCase()}_URL</Code> and{" "}
-          <Code>{info.id.toUpperCase()}_API_KEY</Code> there to edit them here.
+          These come from this container&apos;s environment variables. Clear{" "}
+          <Code>{info.id.toUpperCase()}_URL</Code>
+          {info.keyHint !== null && (
+            <>
+              {" "}
+              and <Code>{info.id.toUpperCase()}_API_KEY</Code>
+            </>
+          )}{" "}
+          there to edit them here.
         </p>
       )}
 
@@ -120,17 +126,19 @@ function ServiceForm({ info, saved, live, onChanged }: ServiceFormProps) {
         placeholder={info.urlExample}
         disabled={saved.envManaged}
       />
-      <Field
-        label="API key"
-        hint={`In ${info.name}: ${info.keyHint}`}
-        value={apiKey}
-        onChange={edit(setApiKey)}
-        placeholder={
-          saved.hasKey ? "Saved. Leave blank to keep it." : "Paste the key"
-        }
-        disabled={saved.envManaged}
-        secret
-      />
+      {info.keyHint !== null && (
+        <Field
+          label="API key"
+          hint={`In ${info.name}: ${info.keyHint}`}
+          value={apiKey}
+          onChange={edit(setApiKey)}
+          placeholder={
+            saved.hasKey ? "Saved. Leave blank to keep it." : "Paste the key"
+          }
+          disabled={saved.envManaged}
+          secret
+        />
+      )}
       <Field
         label="Browser link (optional)"
         hint="Where “open ↗” goes, if your browser needs a different address."

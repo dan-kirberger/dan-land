@@ -14,7 +14,7 @@
   <Privileged>false</Privileged>
   <Support>https://github.com/dan-kirberger/dan-land/issues</Support>
   <Project>https://github.com/dan-kirberger/dan-land</Project>
-  <Overview>Read-only personal dashboard for your Unraid homelab — live cards for Plex (via Tautulli), SABnzbd, Seerr, Radarr, and Sonarr. Add services on its password-protected Settings page. The dashboard itself has no login: LAN/Tailscale only, never expose publicly.</Overview>
+  <Overview>Read-only personal dashboard for your Unraid homelab — live cards for Plex (via Tautulli), SABnzbd, Seerr, Radarr, Sonarr, and a 3D printer (via Studio). Add services on its password-protected Settings page. The dashboard itself has no login: LAN/Tailscale only, never expose publicly.</Overview>
   <Category>Tools: Status:</Category>
   <WebUI>http://[IP]:[PORT:3000]/</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/dan-kirberger/dan-land/main/unraid/dan-land.xml</TemplateURL>
@@ -36,6 +36,6 @@
   <TailscaleStateDir>/data/.tailscale_state</TailscaleStateDir>
   <Config Name="App data" Target="/data" Default="/mnt/user/appdata/dan-land" Mode="rw" Description="Stores saved settings (including API keys) and the container's Tailscale state." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/dan-land</Config>
   <Config Name="Web UI port" Target="3000" Default="8795" Mode="tcp" Description="Plain http on the server's LAN address. The Tailscale https address doesn't need it." Type="Port" Display="always" Required="false" Mask="false">8795</Config>
-  <Config Name="Admin password" Target="ADMIN_PASSWORD" Default="" Mode="" Description="Protects the Settings page, where you add services (Tautulli, SABnzbd, Radarr, Sonarr, Seerr). Leave empty to turn Settings off." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Admin password" Target="ADMIN_PASSWORD" Default="" Mode="" Description="Protects the Settings page, where you add services (Tautulli, SABnzbd, Radarr, Sonarr, Seerr, Studio, House Watcher). Leave empty to turn Settings off." Type="Variable" Display="always" Required="false" Mask="true"/>
   <Config Name="Timezone" Target="TZ" Default="America/Chicago" Mode="" Description="For timestamps in logs and cards." Type="Variable" Display="advanced" Required="false" Mask="false">America/Chicago</Config>
 </Container>
