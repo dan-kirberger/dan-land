@@ -24,7 +24,7 @@ A personal hub / mega-dashboard for Dan's Unraid homelab: read-only live data fr
 ## Conventions
 
 - Planning docs live in `plan/` — one markdown file per topic, numbered for ordering. Check `plan/00-overview.md` for current status/roadmap and update it as work lands.
-- **This repo is public.** Never commit details of Dan's actual setup (IPs, tailnet names, indexers, camera layouts, config exports). Those go in the private `homelab-state` repo, and secrets go in neither (see `plan/05-arr-management.md`).
+- **This repo is public.** Never commit details of Dan's actual setup (IPs, tailnet names, indexers, camera layouts, smart-home device inventories / entity lists / hub hardware, config exports). Those go in the private `homelab-state` repo, and secrets go in neither (see `plan/05-arr-management.md`). In this repo, stick to generic integration contracts/APIs (e.g. Home Assistant REST/WebSocket shape or `house-watcher`'s basic API), never the real devices behind them.
 - Service URLs and API keys come from `/settings` (saved to `CONFIG_DIR/settings.json`) or env vars, which take priority. Read them only through `serviceConfig()` in `src/lib/config/services.ts`. A saved key is never sent to the browser, and is only sent to the server it was saved for. Document every new env var in `.env.example` with a comment.
 - Server-side code talks to Unraid services; the browser talks only to this app. Don't leak internal LAN URLs or service tokens to the client — integration calls go through route handlers / server components.
 - Each Unraid service integration is its own module under `src/lib/integrations/` so they can be added/removed independently. See `plan/03-dashboard-ideas.md` for the integration wishlist.
