@@ -25,7 +25,7 @@ export interface TautulliRecentItem {
 // Raw response shapes (partial)
 
 export interface TautulliResponse<T> {
-  response: { result: string; data: T };
+  response: { result: string; message?: string | null; data: T };
 }
 
 export interface TautulliActivityData {

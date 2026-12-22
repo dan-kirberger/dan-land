@@ -1,4 +1,5 @@
-import { getSabQueue, sabnzbdWebUrl } from "@/lib/integrations/sabnzbd/client";
+import { serviceWebUrl } from "@/lib/config/services";
+import { getSabQueue } from "@/lib/integrations/sabnzbd/client";
 import { Card, CardMessage } from "./Card";
 
 export async function SabnzbdCard() {
@@ -6,9 +7,9 @@ export async function SabnzbdCard() {
   if (result.status === "disabled") return null;
 
   return (
-    <Card title="SABnzbd — Queue" href={sabnzbdWebUrl()}>
+    <Card title="SABnzbd — Queue" href={serviceWebUrl("sabnzbd")}>
       {result.status === "unreachable" ? (
-        <CardMessage>SABnzbd is unreachable</CardMessage>
+        <CardMessage>{result.error}</CardMessage>
       ) : result.data.slots.length === 0 ? (
         <CardMessage>
           {result.data.paused ? "Queue is paused" : "Queue is empty"}

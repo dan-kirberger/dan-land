@@ -1,8 +1,8 @@
 import {
   getRadarrQueue,
   getUpcomingMovies,
-  radarrWebUrl,
 } from "@/lib/integrations/radarr/client";
+import { serviceWebUrl } from "@/lib/config/services";
 import { Card, CardMessage } from "./Card";
 
 export async function RadarrCard() {
@@ -13,9 +13,9 @@ export async function RadarrCard() {
   if (queue.status === "disabled") return null;
 
   return (
-    <Card title="Radarr" href={radarrWebUrl()}>
+    <Card title="Radarr" href={serviceWebUrl("radarr")}>
       {queue.status === "unreachable" ? (
-        <CardMessage>Radarr is unreachable</CardMessage>
+        <CardMessage>{queue.error}</CardMessage>
       ) : (
         <div className="space-y-4">
           <div>

@@ -1,8 +1,9 @@
 // Shared client bits for Servarr apps (Radarr/Sonarr) — same /api/v3 shape,
 // same X-Api-Key auth; only the calendar payload differs per app.
 
+import { serviceConfig, type ServiceConfig } from "@/lib/config/services";
 import type { IntegrationResult } from "./types";
-import { asUnreachable, fetchJson, serviceConfig } from "./http";
+import { asUnreachable, fetchJson, IntegrationError, wrongApp } from "./http";
 
 export interface ServarrQueueItem {
   id: number;
@@ -31,21 +32,37 @@ interface RawQueue {
   }[];
 }
 
-export function servarr(prefix: "RADARR" | "SONARR") {
-  const cfg = () => serviceConfig(prefix);
+const request = <T>(c: ServiceConfig, path: string) =>
+  fetchJson<T>(`${c.baseUrl}/api/v3${path}`, { "X-Api-Key": c.apiKey });
+
+export function servarr(id: "radarr" | "sonarr") {
+  const cfg = () => serviceConfig(id);
 
   async function api<T>(path: string): Promise<T> {
     const c = cfg();
-    if (!c) throw new Error(`${prefix} is not configured`);
-    return fetchJson<T>(`${c.baseUrl}/api/v3${path}`, {
-      "X-Api-Key": c.apiKey,
-    });
+    if (!c) throw new Error(`${id} is not configured`);
+    return request<T>(c, path);
   }
 
   return {
     enabled: () => cfg() !== null,
-    webUrl: () => cfg()?.baseUrl,
     api,
+
+    /** Radarr and Sonarr share an API, so make sure it's the right one. */
+    async probe(c: ServiceConfig): Promise<string> {
+      const { appName, version } = await request<{
+        appName?: string;
+        version?: string;
+      }>(c, "/system/status");
+      if (!version) throw wrongApp();
+      if (appName && appName.toLowerCase() !== id) {
+        throw new IntegrationError(
+          "wrong app",
+          `That address is ${appName}, not ${id === "radarr" ? "Radarr" : "Sonarr"}. Check the port.`,
+        );
+      }
+      return version;
+    },
 
     async getQueue(): Promise<IntegrationResult<ServarrQueue>> {
       if (!cfg()) return { status: "disabled" };

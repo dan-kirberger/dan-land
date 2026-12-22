@@ -1,12 +1,12 @@
 import { getBuildInfo } from "@/lib/build-info";
-import { radarrEnabled } from "@/lib/integrations/radarr/client";
-import { sabnzbdEnabled } from "@/lib/integrations/sabnzbd/client";
-import { seerrEnabled } from "@/lib/integrations/seerr/client";
-import { sonarrEnabled } from "@/lib/integrations/sonarr/client";
-import { tautulliEnabled } from "@/lib/integrations/tautulli/client";
+import { serviceConfig } from "@/lib/config/services";
+import { SERVICE_IDS } from "@/lib/integrations/services";
 
 export const dynamic = "force-dynamic";
 
+// Docker's HEALTHCHECK: is *this app* up? Deliberately doesn't contact the
+// services, so Radarr being down can't mark dan-land unhealthy. For that, see
+// /api/status.
 export async function GET() {
   const { version, commit } = getBuildInfo();
 
@@ -15,13 +15,9 @@ export async function GET() {
       status: "ok",
       version,
       commit,
-      integrations: {
-        tautulli: tautulliEnabled(),
-        sabnzbd: sabnzbdEnabled(),
-        radarr: radarrEnabled(),
-        sonarr: sonarrEnabled(),
-        seerr: seerrEnabled(),
-      },
+      integrations: Object.fromEntries(
+        SERVICE_IDS.map((id) => [id, serviceConfig(id) !== null]),
+      ),
     },
     {
       headers: {

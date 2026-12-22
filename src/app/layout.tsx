@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Link from "next/link";
 import { getBuildInfo } from "@/lib/build-info";
 import "./globals.css";
 
@@ -39,9 +40,9 @@ export default function RootLayout({
         <header className="border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
             <div className="flex items-baseline gap-3">
-              <span className="text-lg font-bold tracking-tight">
+              <Link href="/" className="text-lg font-bold tracking-tight">
                 dan<span className="text-amber-500">-</span>land
-              </span>
+              </Link>
               <span className="text-xs text-zinc-500">homelab hub</span>
             </div>
             <div className="flex items-center gap-2 text-xs text-zinc-400">
@@ -55,6 +56,12 @@ export default function RootLayout({
               >
                 {buildLabel}
               </span>
+              <Link
+                href="/settings"
+                className="rounded-md px-2 py-1 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
+              >
+                Settings
+              </Link>
             </div>
           </div>
         </header>

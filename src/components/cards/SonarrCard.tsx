@@ -1,8 +1,8 @@
 import {
   getSonarrQueue,
   getUpcomingEpisodes,
-  sonarrWebUrl,
 } from "@/lib/integrations/sonarr/client";
+import { serviceWebUrl } from "@/lib/config/services";
 import { Card, CardMessage } from "./Card";
 
 export async function SonarrCard() {
@@ -13,9 +13,9 @@ export async function SonarrCard() {
   if (queue.status === "disabled") return null;
 
   return (
-    <Card title="Sonarr" href={sonarrWebUrl()}>
+    <Card title="Sonarr" href={serviceWebUrl("sonarr")}>
       {queue.status === "unreachable" ? (
-        <CardMessage>Sonarr is unreachable</CardMessage>
+        <CardMessage>{queue.error}</CardMessage>
       ) : (
         <div className="space-y-4">
           <div>

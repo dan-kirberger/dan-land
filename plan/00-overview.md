@@ -6,7 +6,9 @@ A personal hub for the Unraid homelab: one place to see what's happening across 
 
 ## Security model (decided 2026-07-02)
 
-**No login.** The app is read-only and reachable only on the LAN / Dan's tailnet — the network is the auth boundary. Hard constraint that follows: **never expose this app to the public internet** (no port-forward, no public reverse-proxy vhost) — it holds service API keys server-side and shows household activity. If remote-without-Tailscale access or write actions are ever wanted, revisit auth first: [01-plex-auth.md](01-plex-auth.md) has a fully designed (parked) Plex PIN flow.
+**No login for the dashboard.** The app is read-only and reachable only on the LAN / Dan's tailnet — the network is the auth boundary. Hard constraint that follows: **never expose this app to the public internet** (no port-forward, no public reverse-proxy vhost) — it holds service API keys server-side and shows household activity. If remote-without-Tailscale access or write actions are ever wanted, revisit auth first: [01-plex-auth.md](01-plex-auth.md) has a fully designed (parked) Plex PIN flow.
+
+**Settings (added 2026-12-21).** `/settings` edits dan-land's own config, so it needs `ADMIN_PASSWORD`. Saved API keys sit in plaintext in `/data/config/settings.json`, readable only by the app's user, like Radarr's own `config.xml`. Encrypting them would mean storing the decryption key beside them. Anyone who can read appdata (or its backups) can read the keys. Replacing the password with Google sign-in is [#16](https://github.com/dan-kirberger/dan-land/issues/16).
 
 ## Shape of the system
 
@@ -20,7 +22,7 @@ Browser (LAN/Tailscale only) ──> dan-land (Next.js container on Unraid)
 
 **Plex itself is not a direct integration.** Plex Media Server isn't reachable over Tailscale — client access goes through plex.tv's relay/handoff to the local server, which a homelab-LAN app can't ride along on. Tautulli (which talks to the local Plex server directly) stands in for Plex activity/library data instead.
 
-Key rule: the browser only ever talks to dan-land. All service credentials and LAN URLs live server-side in env vars. Integrations are server components / route handlers that proxy or aggregate.
+Key rule: the browser only ever talks to dan-land. All service credentials and LAN URLs live server-side (saved settings or env vars). Integrations are server components / route handlers that proxy or aggregate.
 
 ## Milestones
 
@@ -42,6 +44,7 @@ Key rule: the browser only ever talks to dan-land. All service credentials and L
 - [x] Card components for all five
 - [x] Dashboard grid wired up to the five cards
 - [x] `.env.example` updated for the five services
+- [x] Settings page with connection tests; saved config instead of ten env vars
 - [ ] Verified against live data in a local Docker run
 - See [plan/04-todo.md](04-todo.md) for the concrete task list (tracked as GitHub issues).
 
@@ -56,7 +59,7 @@ Key rule: the browser only ever talks to dan-land. All service credentials and L
 
 ### M3 — Mega dashboard
 - [ ] More integrations, configurable card layout
-- [ ] Health/status strip (which services are up)
+- [x] Health/status strip (which services are up)
 - [ ] Mobile-friendly (this will get used from the couch)
 
 ## Docs in this folder

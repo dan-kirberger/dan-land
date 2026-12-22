@@ -4,10 +4,9 @@ import type { IntegrationResult } from "../types";
 import { asUnreachable } from "../http";
 import { calendarRange, servarr } from "../servarr";
 
-const radarr = servarr("RADARR");
+const radarr = servarr("radarr");
 
-export const radarrEnabled = radarr.enabled;
-export const radarrWebUrl = radarr.webUrl;
+export const probeRadarr = radarr.probe;
 export const getRadarrQueue = radarr.getQueue;
 
 export interface UpcomingMovie {

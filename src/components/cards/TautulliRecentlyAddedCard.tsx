@@ -3,8 +3,8 @@
 import {
   getRecentlyAdded,
   tautulliImageUrl,
-  tautulliWebUrl,
 } from "@/lib/integrations/tautulli/client";
+import { serviceWebUrl } from "@/lib/config/services";
 import { Card, CardMessage } from "./Card";
 
 export async function TautulliRecentlyAddedCard() {
@@ -12,9 +12,9 @@ export async function TautulliRecentlyAddedCard() {
   if (result.status === "disabled") return null;
 
   return (
-    <Card title="Plex — Recently Added" href={tautulliWebUrl()}>
+    <Card title="Plex — Recently Added" href={serviceWebUrl("tautulli")}>
       {result.status === "unreachable" ? (
-        <CardMessage>Tautulli is unreachable</CardMessage>
+        <CardMessage>{result.error}</CardMessage>
       ) : result.data.length === 0 ? (
         <CardMessage>Nothing recently added</CardMessage>
       ) : (

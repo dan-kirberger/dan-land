@@ -4,10 +4,9 @@ import type { IntegrationResult } from "../types";
 import { asUnreachable } from "../http";
 import { calendarRange, servarr } from "../servarr";
 
-const sonarr = servarr("SONARR");
+const sonarr = servarr("sonarr");
 
-export const sonarrEnabled = sonarr.enabled;
-export const sonarrWebUrl = sonarr.webUrl;
+export const probeSonarr = sonarr.probe;
 export const getSonarrQueue = sonarr.getQueue;
 
 export interface UpcomingEpisode {

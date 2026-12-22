@@ -3,8 +3,8 @@
 import {
   getActivity,
   tautulliImageUrl,
-  tautulliWebUrl,
 } from "@/lib/integrations/tautulli/client";
+import { serviceWebUrl } from "@/lib/config/services";
 import { Card, CardMessage } from "./Card";
 
 export async function TautulliNowPlayingCard() {
@@ -12,9 +12,9 @@ export async function TautulliNowPlayingCard() {
   if (result.status === "disabled") return null;
 
   return (
-    <Card title="Plex — Now Playing" href={tautulliWebUrl()}>
+    <Card title="Plex — Now Playing" href={serviceWebUrl("tautulli")}>
       {result.status === "unreachable" ? (
-        <CardMessage>Tautulli is unreachable</CardMessage>
+        <CardMessage>{result.error}</CardMessage>
       ) : result.data.length === 0 ? (
         <CardMessage>Nothing playing</CardMessage>
       ) : (
