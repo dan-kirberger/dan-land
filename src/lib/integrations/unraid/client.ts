@@ -57,10 +57,10 @@ const OVERVIEW_QUERY = `
       capacity {
         kilobytes { free used total }
       }
-      parity { name status temp numErrors isSpinning }
-      data { name status temp fsSize fsUsed fsFree numErrors isSpinning }
-      cache { name status temp fsSize fsUsed fsFree numErrors isSpinning }
-      parityCheck { status progress running paused speed errors }
+      parities { name status temp numErrors isSpinning }
+      disks { name status temp fsSize fsUsed fsFree numErrors isSpinning }
+      caches { name status temp fsSize fsUsed fsFree numErrors isSpinning }
+      parityCheckStatus { status progress running paused speed errors }
     }
   }
 `;

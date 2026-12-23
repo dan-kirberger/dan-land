@@ -42,7 +42,7 @@ describe("Unraid GraphQL response parser", () => {
             free: String(16 * 1024 ** 3),
           },
         },
-        parity: [
+        parities: [
           {
             name: "parity",
             status: "DISK_OK",
@@ -51,7 +51,7 @@ describe("Unraid GraphQL response parser", () => {
             isSpinning: true,
           },
         ],
-        data: [
+        disks: [
           {
             name: "disk1",
             status: "DISK_OK",
@@ -73,7 +73,7 @@ describe("Unraid GraphQL response parser", () => {
             isSpinning: false,
           },
         ],
-        cache: [
+        caches: [
           {
             name: "cache",
             status: "DISK_OK",
@@ -85,7 +85,7 @@ describe("Unraid GraphQL response parser", () => {
             isSpinning: true,
           },
         ],
-        parityCheck: {
+        parityCheckStatus: {
           status: "COMPLETED",
           running: false,
           paused: false,
@@ -141,7 +141,7 @@ describe("Unraid GraphQL response parser", () => {
     const runningParity = parseUnraidStatus({
       array: {
         state: "STARTED",
-        parityCheck: {
+        parityCheckStatus: {
           status: "RUNNING",
           running: true,
           paused: false,
@@ -159,7 +159,7 @@ describe("Unraid GraphQL response parser", () => {
     const degraded = parseUnraidStatus({
       array: {
         state: "STARTED",
-        data: [
+        disks: [
           {
             name: "disk1",
             status: "DISK_DSBL",

@@ -60,10 +60,10 @@ export interface UnraidOverviewResponse {
         total?: NumericScalar;
       } | null;
     } | null;
-    parity?: UnraidRawDisk[] | null;
-    data?: UnraidRawDisk[] | null;
-    cache?: UnraidRawDisk[] | null;
-    parityCheck?: {
+    parities?: UnraidRawDisk[] | null;
+    disks?: UnraidRawDisk[] | null;
+    caches?: UnraidRawDisk[] | null;
+    parityCheckStatus?: {
       status?: string | null;
       progress?: number | null;
       running?: boolean | null;

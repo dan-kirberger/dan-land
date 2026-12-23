@@ -196,13 +196,13 @@ export function parseUnraidStatus(
       ? clampPercent((arrayUsedBytes / arrayTotalBytes) * 100)
       : undefined;
 
-  const parityDisks = (array?.parity ?? [])
+  const parityDisks = (array?.parities ?? [])
     .filter(isPresentDisk)
     .map((d, i) => parseDisk(d, "parity", i));
-  const dataDisks = (array?.data ?? [])
+  const dataDisks = (array?.disks ?? [])
     .filter(isPresentDisk)
     .map((d, i) => parseDisk(d, "data", i));
-  const cacheDisks = (array?.cache ?? [])
+  const cacheDisks = (array?.caches ?? [])
     .filter(isPresentDisk)
     .map((d, i) => parseDisk(d, "cache", i));
   const disks = [...parityDisks, ...dataDisks, ...cacheDisks];
@@ -220,7 +220,7 @@ export function parseUnraidStatus(
       ? clampPercent((cacheUsedBytes / cacheTotalBytes) * 100)
       : undefined;
 
-  const rawParity = array?.parityCheck;
+  const rawParity = array?.parityCheckStatus;
   const parityRunning =
     Boolean(rawParity?.running) || rawParity?.status === "RUNNING";
   const parityPaused =
