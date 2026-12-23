@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { AutoRefresh } from "@/components/AutoRefresh";
+import {
+  DashboardBoard,
+  type DashboardTileSlot,
+} from "@/components/DashboardBoard";
 import { Card, CardSkeleton } from "@/components/cards/Card";
 import { HouseWatcherCard } from "@/components/cards/HouseWatcherCard";
 import { StudioCard } from "@/components/cards/StudioCard";
@@ -11,7 +14,6 @@ import { TautulliRecentlyAddedCard } from "@/components/cards/TautulliRecentlyAd
 import { RadarrCard } from "@/components/cards/RadarrCard";
 import { SonarrCard } from "@/components/cards/SonarrCard";
 import { SeerrCard } from "@/components/cards/SeerrCard";
-import { StatusStrip } from "@/components/StatusStrip";
 import { missingEnvVar, serviceConfig } from "@/lib/config/services";
 import { SERVICES, type ServiceId } from "@/lib/integrations/services";
 
@@ -84,85 +86,107 @@ export default function Dashboard() {
     );
   }
 
-  const showWorkhorse = enabled("workhorse");
-  const showStudio = enabled("studio");
-  const hasCompactPanels = showWorkhorse || showStudio;
-  const hasMainCards =
-    enabled("tautulli") ||
-    enabled("sabnzbd") ||
-    enabled("seerr") ||
-    enabled("radarr") ||
-    enabled("sonarr") ||
-    enabled("housewatcher");
+  const hasCompactPanels = enabled("workhorse") || enabled("studio");
+  const tiles: DashboardTileSlot[] = [];
+
+  if (enabled("workhorse")) {
+    tiles.push({
+      id: "workhorse",
+      content: (
+        <Suspense fallback={<CardSkeleton compact title="Workhorse" />}>
+          <WorkhorseCard />
+        </Suspense>
+      ),
+    });
+  }
+  if (enabled("studio")) {
+    tiles.push({
+      id: "studio",
+      content: (
+        <Suspense fallback={<CardSkeleton compact title="Studio" />}>
+          <StudioCard />
+        </Suspense>
+      ),
+    });
+  }
+  if (enabled("tautulli")) {
+    tiles.push(
+      {
+        id: "tautulli-now-playing",
+        content: (
+          <Suspense fallback={<CardSkeleton title="Plex — Now Playing" />}>
+            <TautulliNowPlayingCard />
+          </Suspense>
+        ),
+      },
+      {
+        id: "tautulli-recently-added",
+        content: (
+          <Suspense fallback={<CardSkeleton title="Plex — Recently Added" />}>
+            <TautulliRecentlyAddedCard />
+          </Suspense>
+        ),
+      },
+    );
+  }
+  if (enabled("sabnzbd")) {
+    tiles.push({
+      id: "sabnzbd",
+      content: (
+        <Suspense fallback={<CardSkeleton title="SABnzbd — Queue" />}>
+          <SabnzbdCard />
+        </Suspense>
+      ),
+    });
+  }
+  if (enabled("seerr")) {
+    tiles.push({
+      id: "seerr",
+      content: (
+        <Suspense fallback={<CardSkeleton title="Seerr — Pending Requests" />}>
+          <SeerrCard />
+        </Suspense>
+      ),
+    });
+  }
+  if (enabled("radarr")) {
+    tiles.push({
+      id: "radarr",
+      content: (
+        <Suspense fallback={<CardSkeleton title="Radarr" />}>
+          <RadarrCard />
+        </Suspense>
+      ),
+    });
+  }
+  if (enabled("sonarr")) {
+    tiles.push({
+      id: "sonarr",
+      content: (
+        <Suspense fallback={<CardSkeleton title="Sonarr" />}>
+          <SonarrCard />
+        </Suspense>
+      ),
+    });
+  }
+  if (enabled("housewatcher")) {
+    tiles.push({
+      id: "housewatcher",
+      content: (
+        <Suspense fallback={<CardSkeleton title="House Watcher" />}>
+          <HouseWatcherCard />
+        </Suspense>
+      ),
+    });
+  }
 
   return (
     <div className="space-y-4">
-      {/* GPU load and print progress go stale quickly */}
-      {hasCompactPanels && <AutoRefresh />}
-      <StatusStrip services={active.map(({ id, name }) => ({ id, name }))} />
-
-      {hasCompactPanels && (
-        <div
-          className={`grid grid-cols-1 gap-4 ${
-            showWorkhorse && showStudio ? "md:grid-cols-2" : ""
-          }`}
-        >
-          {showWorkhorse && (
-            <Suspense fallback={<CardSkeleton compact title="Workhorse" />}>
-              <WorkhorseCard />
-            </Suspense>
-          )}
-          {showStudio && (
-            <Suspense fallback={<CardSkeleton compact title="Studio" />}>
-              <StudioCard />
-            </Suspense>
-          )}
-        </div>
-      )}
-
-      {hasMainCards && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {enabled("tautulli") && (
-            <>
-              <Suspense fallback={<CardSkeleton title="Plex — Now Playing" />}>
-                <TautulliNowPlayingCard />
-              </Suspense>
-              <Suspense
-                fallback={<CardSkeleton title="Plex — Recently Added" />}
-              >
-                <TautulliRecentlyAddedCard />
-              </Suspense>
-            </>
-          )}
-          {enabled("sabnzbd") && (
-            <Suspense fallback={<CardSkeleton title="SABnzbd — Queue" />}>
-              <SabnzbdCard />
-            </Suspense>
-          )}
-          {enabled("seerr") && (
-            <Suspense
-              fallback={<CardSkeleton title="Seerr — Pending Requests" />}
-            >
-              <SeerrCard />
-            </Suspense>
-          )}
-          {enabled("radarr") && (
-            <Suspense fallback={<CardSkeleton title="Radarr" />}>
-              <RadarrCard />
-            </Suspense>
-          )}
-          {enabled("sonarr") && (
-            <Suspense fallback={<CardSkeleton title="Sonarr" />}>
-              <SonarrCard />
-            </Suspense>
-          )}
-          {enabled("housewatcher") && (
-            <Suspense fallback={<CardSkeleton title="House Watcher" />}>
-              <HouseWatcherCard />
-            </Suspense>
-          )}
-        </div>
-      )}
+      <DashboardBoard
+        services={active.map(({ id, name }) => ({ id, name }))}
+        autoRefresh={hasCompactPanels}
+        tiles={tiles}
+      />
 
       {inactive.length > 0 && (
         <p className="text-xs text-zinc-500">

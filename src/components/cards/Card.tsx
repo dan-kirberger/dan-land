@@ -22,7 +22,7 @@ export function Card({
 }: CardProps) {
   return (
     <section
-      className={`rounded-xl border border-zinc-800 bg-zinc-900/60 ${
+      className={`h-full rounded-xl border border-zinc-800 bg-zinc-900/60 ${
         compact ? "px-3.5 py-2.5" : "p-4"
       }`}
     >

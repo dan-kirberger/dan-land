@@ -44,11 +44,17 @@ export async function StudioCard() {
       ) : result.data.length === 0 ? (
         <CardMessage compact>No printers configured in Studio.</CardMessage>
       ) : (
-        <div className="divide-y divide-zinc-800/80">
+        <div
+          className={`divide-y divide-zinc-800/80 ${
+            result.data.length > 1
+              ? "md:group-data-[size=large]/tile:grid md:group-data-[size=large]/tile:grid-cols-2 md:group-data-[size=large]/tile:gap-4 md:group-data-[size=large]/tile:divide-y-0"
+              : ""
+          }`}
+        >
           {result.data.map((printer, i) => (
             <div
               key={printer.name || i}
-              className="py-2 first:pt-0 last:pb-0"
+              className="py-2 first:pt-0 last:pb-0 md:group-data-[size=large]/tile:py-0"
             >
               <PrinterRow
                 printer={printer}

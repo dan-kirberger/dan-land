@@ -61,7 +61,8 @@ Key rule: the browser only ever talks to dan-land. All service credentials and L
 ### M3 — Mega dashboard
 - [x] Compact Workhorse (GPU) and Studio (3D printer) status panels (Studio owns the MQTT connection to the printer; Workhorse exposes read-only `/health`)
 - [x] House Watcher link card, showing whether its devices are demo or live. Real device data waits on Home Assistant ([#11](https://github.com/dan-kirberger/dan-land/issues/11))
-- [ ] More integrations, configurable card layout
+- [x] Configurable card layout (edit mode, drag/arrow reorder, Small/Large tile sizes, saved per device in localStorage)
+- [ ] More integrations
 - [x] Health/status strip (which services are up)
 - [ ] Mobile-friendly (this will get used from the couch)
 
