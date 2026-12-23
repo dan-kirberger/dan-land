@@ -4,6 +4,7 @@ import {
   usesApiKey,
   type ServiceId,
 } from "@/lib/integrations/services";
+import type { ServiceWebLinks } from "@/lib/dashboard/links";
 import { ConfigStoreError, readConfig, type StoredConfig } from "./store";
 
 export interface ServiceConfig {
@@ -63,9 +64,34 @@ export function missingEnvVar(id: ServiceId): string | null {
   return null;
 }
 
-/** Where the "open" link on a card goes. */
-export function serviceWebUrl(id: ServiceId): string | undefined {
-  return readConfigOrEmpty().links[id] ?? serviceConfig(id)?.baseUrl;
+/** Strip API-only path suffixes when falling back to a service's base URL. */
+function defaultWebBase(
+  id: ServiceId,
+  baseUrl: string | undefined,
+): string | undefined {
+  if (!baseUrl) return undefined;
+  if (id === "unraid") {
+    return baseUrl.replace(/\/graphql$/i, "");
+  }
+  return baseUrl;
+}
+
+/**
+ * Internal (LAN) and external (Tailscale) browser URLs for a card's "open" link.
+ * Falls back gracefully when only one address is configured.
+ */
+export function serviceWebLinks(
+  id: ServiceId,
+  suffix = "",
+): ServiceWebLinks {
+  const saved = readConfigOrEmpty().links[id];
+  const fallback = defaultWebBase(id, serviceConfig(id)?.baseUrl);
+  const internalBase = saved?.internal || fallback || saved?.external;
+  const externalBase = saved?.external || saved?.internal || fallback;
+  return {
+    ...(internalBase ? { internal: `${internalBase}${suffix}` } : {}),
+    ...(externalBase ? { external: `${externalBase}${suffix}` } : {}),
+  };
 }
 
 /** What the settings form may know. The key itself never leaves the server. */
@@ -74,7 +100,8 @@ export interface ServiceSettings {
   envManaged: boolean;
   url: string;
   hasKey: boolean;
-  link: string;
+  internalLink: string;
+  externalLink: string;
 }
 
 export function allServiceSettings(): ServiceSettings[] {
@@ -82,12 +109,14 @@ export function allServiceSettings(): ServiceSettings[] {
   return SERVICES.map(({ id }) => {
     const env = envConfig(id);
     const saved = config.services[id];
+    const links = config.links[id];
     return {
       id,
       envManaged: env !== null,
       url: (env ? env.baseUrl : saved?.url) ?? "",
       hasKey: Boolean(env ? env.apiKey : saved?.apiKey),
-      link: config.links[id] ?? "",
+      internalLink: links?.internal ?? "",
+      externalLink: links?.external ?? "",
     };
   });
 }

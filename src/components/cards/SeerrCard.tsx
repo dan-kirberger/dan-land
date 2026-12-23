@@ -1,4 +1,4 @@
-import { serviceWebUrl } from "@/lib/config/services";
+import { serviceWebLinks } from "@/lib/config/services";
 import { getPendingRequests } from "@/lib/integrations/seerr/client";
 import { Card, CardMessage } from "./Card";
 
@@ -7,7 +7,7 @@ export async function SeerrCard() {
   if (result.status === "disabled") return null;
 
   return (
-    <Card title="Seerr — Pending Requests" href={serviceWebUrl("seerr")}>
+    <Card title="Seerr — Pending Requests" links={serviceWebLinks("seerr")}>
       {result.status === "unreachable" ? (
         <CardMessage>{result.error}</CardMessage>
       ) : result.data.requests.length === 0 ? (

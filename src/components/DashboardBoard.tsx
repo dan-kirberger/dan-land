@@ -12,6 +12,8 @@ import {
 import { AutoRefresh } from "./AutoRefresh";
 import { StatusStrip } from "./StatusStrip";
 import { useDashboardLayout } from "./useDashboardLayout";
+import { LinkModeProvider, useLinkMode } from "./useLinkMode";
+import type { LinkMode } from "@/lib/dashboard/links";
 import {
   TILE_META,
   type TileId,
@@ -26,6 +28,7 @@ export interface DashboardTileSlot {
 interface DashboardBoardProps {
   services: { id: string; name: string }[];
   autoRefresh: boolean;
+  defaultLinkMode: LinkMode;
   tiles: DashboardTileSlot[];
 }
 
@@ -40,8 +43,25 @@ interface DropTarget {
 export function DashboardBoard({
   services,
   autoRefresh,
+  defaultLinkMode,
   tiles: slots,
 }: DashboardBoardProps) {
+  return (
+    <LinkModeProvider defaultMode={defaultLinkMode}>
+      <DashboardBoardContent
+        services={services}
+        autoRefresh={autoRefresh}
+        tiles={slots}
+      />
+    </LinkModeProvider>
+  );
+}
+
+function DashboardBoardContent({
+  services,
+  autoRefresh,
+  tiles: slots,
+}: Omit<DashboardBoardProps, "defaultLinkMode">) {
   const [isEditing, setIsEditing] = useState(false);
   const [draggingId, setDraggingId] = useState<TileId | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
@@ -143,36 +163,72 @@ export function DashboardBoard({
     setDropTarget(null);
   }, []);
 
-  const editToggle =
+  const { mode: linkMode, setMode: setLinkMode } = useLinkMode();
+
+  const trailingControls =
     tiles.length > 0 ? (
-      <button
-        type="button"
-        onClick={() => (isEditing ? exitEditMode() : setIsEditing(true))}
-        aria-pressed={isEditing}
-        className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-          isEditing
-            ? "border-amber-500/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25"
-            : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
-        }`}
-      >
-        {isEditing ? (
-          <>
-            <CheckIcon />
-            Done
-          </>
-        ) : (
-          <>
-            <LayoutIcon />
-            Edit layout
-          </>
-        )}
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <div
+          role="group"
+          aria-label="Open links via"
+          title="Choose whether “open ↗” links use internal (LAN) or external (Tailscale) URLs. Saved on this device."
+          className="inline-flex items-center overflow-hidden rounded-md border border-zinc-800 bg-zinc-900/60 text-xs"
+        >
+          <button
+            type="button"
+            onClick={() => setLinkMode("internal")}
+            aria-pressed={linkMode === "internal"}
+            className={`px-2 py-1 font-medium transition-colors ${
+              linkMode === "internal"
+                ? "bg-amber-500/20 text-amber-300"
+                : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
+            }`}
+          >
+            LAN
+          </button>
+          <button
+            type="button"
+            onClick={() => setLinkMode("external")}
+            aria-pressed={linkMode === "external"}
+            className={`border-l border-zinc-800 px-2 py-1 font-medium transition-colors ${
+              linkMode === "external"
+                ? "bg-amber-500/20 text-amber-300"
+                : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
+            }`}
+          >
+            Tailscale
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => (isEditing ? exitEditMode() : setIsEditing(true))}
+          aria-pressed={isEditing}
+          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+            isEditing
+              ? "border-amber-500/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25"
+              : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+          }`}
+        >
+          {isEditing ? (
+            <>
+              <CheckIcon />
+              Done
+            </>
+          ) : (
+            <>
+              <LayoutIcon />
+              Edit layout
+            </>
+          )}
+        </button>
+      </div>
     ) : null;
 
   return (
     <div className="space-y-4">
       {autoRefresh && <AutoRefresh paused={isEditing} />}
-      <StatusStrip services={services} trailing={editToggle} />
+      <StatusStrip services={services} trailing={trailingControls} />
 
       {isEditing && (
         <div

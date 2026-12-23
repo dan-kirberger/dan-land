@@ -1,4 +1,4 @@
-import { serviceWebUrl } from "@/lib/config/services";
+import { serviceWebLinks } from "@/lib/config/services";
 import { getWorkhorseStatus } from "@/lib/integrations/workhorse/client";
 import type {
   WorkhorseState,
@@ -53,7 +53,7 @@ export async function WorkhorseCard() {
       title="Workhorse"
       meta={gpuName ? shortGpuName(gpuName) : undefined}
       metaTitle={gpuName}
-      href={serviceWebUrl("workhorse")}
+      links={serviceWebLinks("workhorse")}
     >
       {result.status === "unreachable" ? (
         <CardMessage compact>{result.error}</CardMessage>

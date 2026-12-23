@@ -2,6 +2,7 @@
 // no URLs, keys or env access in here.
 
 export const SERVICE_IDS = [
+  "unraid",
   "tautulli",
   "sabnzbd",
   "seerr",
@@ -25,6 +26,13 @@ export interface ServiceInfo {
 }
 
 export const SERVICES: ServiceInfo[] = [
+  {
+    id: "unraid",
+    name: "Unraid",
+    summary: "Host server: CPU, memory, GPU info, array health, and disk stats.",
+    urlExample: "http://192.168.1.10",
+    keyHint: "Settings → Management Access → API Keys (Viewer role)",
+  },
   {
     id: "tautulli",
     name: "Tautulli",

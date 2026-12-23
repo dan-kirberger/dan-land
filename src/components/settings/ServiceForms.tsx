@@ -46,7 +46,8 @@ interface ServiceFormProps {
 function ServiceForm({ info, saved, live, onChanged }: ServiceFormProps) {
   const [url, setUrl] = useState(saved.url);
   const [apiKey, setApiKey] = useState("");
-  const [link, setLink] = useState(saved.link);
+  const [internalLink, setInternalLink] = useState(saved.internalLink);
+  const [externalLink, setExternalLink] = useState(saved.externalLink);
   const [result, setResult] = useState<SettingsResult | null>(null);
   const [busy, setBusy] = useState("");
   const [pending, startTransition] = useTransition();
@@ -80,7 +81,7 @@ function ServiceForm({ info, saved, live, onChanged }: ServiceFormProps) {
     });
   }
 
-  const draft = { url, apiKey, link };
+  const draft = { url, apiKey, internalLink, externalLink };
   const edit = (set: (value: string) => void) => (value: string) => {
     set(value);
     setResult(null);
@@ -140,10 +141,17 @@ function ServiceForm({ info, saved, live, onChanged }: ServiceFormProps) {
         />
       )}
       <Field
-        label="Browser link (optional)"
-        hint="Where “open ↗” goes, if your browser needs a different address."
-        value={link}
-        onChange={edit(setLink)}
+        label="Internal link — LAN (optional)"
+        hint="Where “open ↗” goes in LAN mode. Leave blank to use the URL above."
+        value={internalLink}
+        onChange={edit(setInternalLink)}
+        placeholder="http://192.168.1.10:…"
+      />
+      <Field
+        label="External link — Tailscale (optional)"
+        hint="Where “open ↗” goes in Tailscale mode."
+        value={externalLink}
+        onChange={edit(setExternalLink)}
         placeholder="https://…"
       />
 
@@ -179,7 +187,8 @@ function ServiceForm({ info, saved, live, onChanged }: ServiceFormProps) {
                 () => {
                   setUrl("");
                   setApiKey("");
-                  setLink("");
+                  setInternalLink("");
+                  setExternalLink("");
                 },
               );
             }}

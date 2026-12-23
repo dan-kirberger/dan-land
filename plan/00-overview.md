@@ -59,6 +59,8 @@ Key rule: the browser only ever talks to dan-land. All service credentials and L
 - Android TV companion app (see parking-lot notes in [03-dashboard-ideas.md](03-dashboard-ideas.md)) — build the web app API-first so this stays easy
 
 ### M3 — Mega dashboard
+- [x] Unraid host status card via Unraid's native GraphQL API (hostname, CPU/RAM, GPU info/temps, array/cache usage, parity check, per-disk view in Large tile)
+- [x] Internal (LAN) vs external (Tailscale) browser links per service with a per-device LAN / Tailscale toggle on the dashboard
 - [x] Compact Workhorse (GPU) and Studio (3D printer) status panels (Studio owns the MQTT connection to the printer; Workhorse exposes read-only `/health`)
 - [x] House Watcher link card, showing whether its devices are demo or live. Real device data waits on Home Assistant ([#11](https://github.com/dan-kirberger/dan-land/issues/11))
 - [x] Configurable card layout (edit mode, drag/arrow reorder, Small/Large tile sizes, saved per device in localStorage)

@@ -19,7 +19,7 @@ Personal hub / mega-dashboard for my Unraid homelab. Next.js app, read-only, LAN
 
 4. **Open it** — visit `https://dan-land.<tailnet>.ts.net` (the container's WebUI link) or `http://<unraid-lan-ip>:8795` on the LAN.
 
-5. **Add your services** — open **Settings**, sign in, and enter the URL and API key for any of Tautulli, SABnzbd, Radarr, Sonarr, and Seerr. Workhorse (GPU status), Studio (3D printer status), and House Watcher only need a URL. **Test** tells you what's wrong before you save. Changes apply immediately.
+5. **Add your services** — open **Settings**, sign in, and enter the URL and API key for any of Unraid (host stats via its built-in GraphQL API), Tautulli, SABnzbd, Radarr, Sonarr, and Seerr. Workhorse (GPU status), Studio (3D printer status), and House Watcher only need a URL. Optionally add separate **Internal (LAN)** and **External (Tailscale)** browser links per service and flip between them using the **LAN / Tailscale** toggle on the dashboard. **Test** tells you what's wrong before you save. Changes apply immediately.
 
 > **Already running an older version?** Existing URL / API key variables keep working and take priority. To use Settings, add an `ADMIN_PASSWORD` variable to the container. To move a service over, clear both of its variables and enter it in Settings.
 

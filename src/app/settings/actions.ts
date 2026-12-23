@@ -20,7 +20,8 @@ import type { CheckResult } from "@/lib/integrations/types";
 export interface ServiceDraft {
   url: string;
   apiKey: string;
-  link: string;
+  internalLink: string;
+  externalLink: string;
 }
 
 export type SettingsResult =
@@ -41,11 +42,15 @@ export async function signOutAction(): Promise<void> {
 }
 
 function parseDraft(input: unknown): ServiceDraft {
-  const { url, apiKey, link } = (input ?? {}) as Record<string, unknown>;
+  const { url, apiKey, internalLink, externalLink } = (input ?? {}) as Record<
+    string,
+    unknown
+  >;
   return {
     url: String(url ?? ""),
     apiKey: String(apiKey ?? ""),
-    link: String(link ?? ""),
+    internalLink: String(internalLink ?? ""),
+    externalLink: String(externalLink ?? ""),
   };
 }
 
@@ -88,8 +93,18 @@ export async function saveService(
 
   return reportStoreErrors(async () => {
     const draft = parseDraft(input);
-    const link = draft.link.trim() ? normalizeUrl(draft.link) : "";
-    if (link === null) return { error: "The browser link isn't a valid URL." };
+    const internalLink = draft.internalLink.trim()
+      ? normalizeUrl(draft.internalLink)
+      : "";
+    if (internalLink === null) {
+      return { error: "The internal link isn't a valid URL." };
+    }
+    const externalLink = draft.externalLink.trim()
+      ? normalizeUrl(draft.externalLink)
+      : "";
+    if (externalLink === null) {
+      return { error: "The external (Tailscale) link isn't a valid URL." };
+    }
 
     const envManaged = isEnvManaged(id);
     const config = envManaged ? null : resolveDraft(id, draft);
@@ -99,8 +114,14 @@ export async function saveService(
       if (config) {
         stored.services[id] = { url: config.baseUrl, apiKey: config.apiKey };
       }
-      if (link) stored.links[id] = link;
-      else delete stored.links[id];
+      if (internalLink || externalLink) {
+        stored.links[id] = {
+          ...(internalLink ? { internal: internalLink } : {}),
+          ...(externalLink ? { external: externalLink } : {}),
+        };
+      } else {
+        delete stored.links[id];
+      }
     });
     revalidatePath("/", "layout");
 

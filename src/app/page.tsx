@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -7,6 +8,7 @@ import {
 import { Card, CardSkeleton } from "@/components/cards/Card";
 import { HouseWatcherCard } from "@/components/cards/HouseWatcherCard";
 import { StudioCard } from "@/components/cards/StudioCard";
+import { UnraidCard } from "@/components/cards/UnraidCard";
 import { WorkhorseCard } from "@/components/cards/WorkhorseCard";
 import { SabnzbdCard } from "@/components/cards/SabnzbdCard";
 import { TautulliNowPlayingCard } from "@/components/cards/TautulliNowPlayingCard";
@@ -15,12 +17,13 @@ import { RadarrCard } from "@/components/cards/RadarrCard";
 import { SonarrCard } from "@/components/cards/SonarrCard";
 import { SeerrCard } from "@/components/cards/SeerrCard";
 import { missingEnvVar, serviceConfig } from "@/lib/config/services";
+import { defaultLinkModeForHost } from "@/lib/dashboard/links";
 import { SERVICES, type ServiceId } from "@/lib/integrations/services";
 
 // Live homelab data — never prerender
 export const dynamic = "force-dynamic";
 
-export default function Dashboard() {
+export default async function Dashboard() {
   // Half-configured services count: the strip explains what's missing
   const active = SERVICES.filter(
     ({ id }) => serviceConfig(id) || missingEnvVar(id),
@@ -63,32 +66,30 @@ export default function Dashboard() {
               </div>
             </Card>
           ))}
-
-          <Card title="Unraid System">
-            <div className="space-y-3">
-              <p className="text-sm text-zinc-400">
-                Array health, disk temperatures, CPU/RAM load, and Docker
-                container status.
-              </p>
-              <div className="flex items-center justify-between border-t border-zinc-800/80 pt-3">
-                <span className="inline-flex items-center gap-1.5 text-xs text-amber-400/80">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500/80" />
-                  Planned next
-                </span>
-                <span className="font-mono text-[11px] text-zinc-500">
-                  issue #3
-                </span>
-              </div>
-            </div>
-          </Card>
         </div>
       </div>
     );
   }
 
-  const hasCompactPanels = enabled("workhorse") || enabled("studio");
+  const requestHeaders = await headers();
+  const defaultLinkMode = defaultLinkModeForHost(
+    requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host"),
+  );
+
+  const hasLivePanels =
+    enabled("unraid") || enabled("workhorse") || enabled("studio");
   const tiles: DashboardTileSlot[] = [];
 
+  if (enabled("unraid")) {
+    tiles.push({
+      id: "unraid",
+      content: (
+        <Suspense fallback={<CardSkeleton compact title="Unraid" />}>
+          <UnraidCard />
+        </Suspense>
+      ),
+    });
+  }
   if (enabled("workhorse")) {
     tiles.push({
       id: "workhorse",
@@ -184,7 +185,8 @@ export default function Dashboard() {
     <div className="space-y-4">
       <DashboardBoard
         services={active.map(({ id, name }) => ({ id, name }))}
-        autoRefresh={hasCompactPanels}
+        autoRefresh={hasLivePanels}
+        defaultLinkMode={defaultLinkMode}
         tiles={tiles}
       />
 

@@ -1,12 +1,16 @@
 import type { ReactNode } from "react";
+import { ServiceLink } from "@/components/ServiceLink";
+import type { ServiceWebLinks } from "@/lib/dashboard/links";
 
 interface CardProps {
   title: string;
   /** Optional short metadata next to the title (e.g. GPU model) */
   meta?: string;
   metaTitle?: string;
-  /** Link to the "real" tool this card summarizes */
+  /** Link to the "real" tool this card summarizes (static fallback) */
   href?: string;
+  /** Internal (LAN) and external (Tailscale) browser links */
+  links?: ServiceWebLinks;
   /** Tighter spacing for compact status panels */
   compact?: boolean;
   children: ReactNode;
@@ -17,6 +21,7 @@ export function Card({
   meta,
   metaTitle,
   href,
+  links,
   compact = false,
   children,
 }: CardProps) {
@@ -48,15 +53,14 @@ export function Card({
             </span>
           )}
         </div>
-        {href && (
-          <a
+        {(links || href) && (
+          <ServiceLink
+            links={links}
             href={href}
-            target="_blank"
-            rel="noopener noreferrer"
             className="shrink-0 text-xs text-zinc-500 transition-colors hover:text-zinc-300"
           >
             open ↗
-          </a>
+          </ServiceLink>
         )}
       </header>
       {children}

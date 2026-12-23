@@ -1,4 +1,5 @@
-import { serviceWebUrl } from "@/lib/config/services";
+import { ServiceLink } from "@/components/ServiceLink";
+import { serviceWebLinks } from "@/lib/config/services";
 import {
   getHouseDevices,
   type HouseDevices,
@@ -21,9 +22,11 @@ export async function HouseWatcherCard() {
   const result = await getHouseDevices();
   if (result.status === "disabled") return null;
 
+  const links = serviceWebLinks("housewatcher");
+
   if (result.status === "unreachable") {
     return (
-      <Card title="House Watcher" href={serviceWebUrl("housewatcher")}>
+      <Card title="House Watcher" links={links}>
         <CardMessage>{result.error}</CardMessage>
       </Card>
     );
@@ -32,10 +35,8 @@ export async function HouseWatcherCard() {
   const devices = DEVICES[result.data];
   return (
     <Card title="House Watcher">
-      <a
-        href={serviceWebUrl("housewatcher")}
-        target="_blank"
-        rel="noopener noreferrer"
+      <ServiceLink
+        links={links}
         className="flex items-center justify-between gap-4 rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3 transition-colors hover:border-zinc-700 hover:bg-zinc-800/50"
       >
         <span>
@@ -52,7 +53,7 @@ export async function HouseWatcherCard() {
         <span aria-hidden className="text-zinc-500">
           ↗
         </span>
-      </a>
+      </ServiceLink>
     </Card>
   );
 }
