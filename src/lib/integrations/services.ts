@@ -7,6 +7,7 @@ export const SERVICE_IDS = [
   "seerr",
   "radarr",
   "sonarr",
+  "workhorse",
   "studio",
   "housewatcher",
 ] as const;
@@ -60,9 +61,16 @@ export const SERVICES: ServiceInfo[] = [
     keyHint: "Settings → General → API Key",
   },
   {
+    id: "workhorse",
+    name: "Workhorse",
+    summary: "GPU worker: status, utilization, VRAM, and active jobs.",
+    urlExample: "http://workhorse:8770",
+    keyHint: null,
+  },
+  {
     id: "studio",
     name: "Studio",
-    summary: "3D printer: current job, progress, and temperatures.",
+    summary: "3D printer(s): current job, progress, and temperatures.",
     urlExample: "http://studio:8790",
     keyHint: null,
   },

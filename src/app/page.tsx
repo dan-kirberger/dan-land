@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { Card, CardSkeleton } from "@/components/cards/Card";
 import { HouseWatcherCard } from "@/components/cards/HouseWatcherCard";
-import { PrinterCard } from "@/components/cards/PrinterCard";
+import { StudioCard } from "@/components/cards/StudioCard";
+import { WorkhorseCard } from "@/components/cards/WorkhorseCard";
 import { SabnzbdCard } from "@/components/cards/SabnzbdCard";
 import { TautulliNowPlayingCard } from "@/components/cards/TautulliNowPlayingCard";
 import { TautulliRecentlyAddedCard } from "@/components/cards/TautulliRecentlyAddedCard";
@@ -83,56 +84,85 @@ export default function Dashboard() {
     );
   }
 
+  const showWorkhorse = enabled("workhorse");
+  const showStudio = enabled("studio");
+  const hasCompactPanels = showWorkhorse || showStudio;
+  const hasMainCards =
+    enabled("tautulli") ||
+    enabled("sabnzbd") ||
+    enabled("seerr") ||
+    enabled("radarr") ||
+    enabled("sonarr") ||
+    enabled("housewatcher");
+
   return (
     <div className="space-y-4">
-      {/* Print progress goes stale quickly */}
-      {enabled("studio") && <AutoRefresh />}
+      {/* GPU load and print progress go stale quickly */}
+      {hasCompactPanels && <AutoRefresh />}
       <StatusStrip services={active.map(({ id, name }) => ({ id, name }))} />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {enabled("tautulli") && (
-          <>
-            <Suspense fallback={<CardSkeleton title="Plex — Now Playing" />}>
-              <TautulliNowPlayingCard />
+      {hasCompactPanels && (
+        <div
+          className={`grid grid-cols-1 gap-4 ${
+            showWorkhorse && showStudio ? "md:grid-cols-2" : ""
+          }`}
+        >
+          {showWorkhorse && (
+            <Suspense fallback={<CardSkeleton compact title="Workhorse" />}>
+              <WorkhorseCard />
             </Suspense>
-            <Suspense fallback={<CardSkeleton title="Plex — Recently Added" />}>
-              <TautulliRecentlyAddedCard />
+          )}
+          {showStudio && (
+            <Suspense fallback={<CardSkeleton compact title="Studio" />}>
+              <StudioCard />
             </Suspense>
-          </>
-        )}
-        {enabled("sabnzbd") && (
-          <Suspense fallback={<CardSkeleton title="SABnzbd — Queue" />}>
-            <SabnzbdCard />
-          </Suspense>
-        )}
-        {enabled("seerr") && (
-          <Suspense
-            fallback={<CardSkeleton title="Seerr — Pending Requests" />}
-          >
-            <SeerrCard />
-          </Suspense>
-        )}
-        {enabled("radarr") && (
-          <Suspense fallback={<CardSkeleton title="Radarr" />}>
-            <RadarrCard />
-          </Suspense>
-        )}
-        {enabled("sonarr") && (
-          <Suspense fallback={<CardSkeleton title="Sonarr" />}>
-            <SonarrCard />
-          </Suspense>
-        )}
-        {enabled("studio") && (
-          <Suspense fallback={<CardSkeleton title="3D Printer" />}>
-            <PrinterCard />
-          </Suspense>
-        )}
-        {enabled("housewatcher") && (
-          <Suspense fallback={<CardSkeleton title="House Watcher" />}>
-            <HouseWatcherCard />
-          </Suspense>
-        )}
-      </div>
+          )}
+        </div>
+      )}
+
+      {hasMainCards && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {enabled("tautulli") && (
+            <>
+              <Suspense fallback={<CardSkeleton title="Plex — Now Playing" />}>
+                <TautulliNowPlayingCard />
+              </Suspense>
+              <Suspense
+                fallback={<CardSkeleton title="Plex — Recently Added" />}
+              >
+                <TautulliRecentlyAddedCard />
+              </Suspense>
+            </>
+          )}
+          {enabled("sabnzbd") && (
+            <Suspense fallback={<CardSkeleton title="SABnzbd — Queue" />}>
+              <SabnzbdCard />
+            </Suspense>
+          )}
+          {enabled("seerr") && (
+            <Suspense
+              fallback={<CardSkeleton title="Seerr — Pending Requests" />}
+            >
+              <SeerrCard />
+            </Suspense>
+          )}
+          {enabled("radarr") && (
+            <Suspense fallback={<CardSkeleton title="Radarr" />}>
+              <RadarrCard />
+            </Suspense>
+          )}
+          {enabled("sonarr") && (
+            <Suspense fallback={<CardSkeleton title="Sonarr" />}>
+              <SonarrCard />
+            </Suspense>
+          )}
+          {enabled("housewatcher") && (
+            <Suspense fallback={<CardSkeleton title="House Watcher" />}>
+              <HouseWatcherCard />
+            </Suspense>
+          )}
+        </div>
+      )}
 
       {inactive.length > 0 && (
         <p className="text-xs text-zinc-500">

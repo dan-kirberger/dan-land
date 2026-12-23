@@ -13,6 +13,7 @@ import { SERVICES, type ServiceId } from "./services";
 import { probeSonarr } from "./sonarr/client";
 import { probeStudio } from "./studio/client";
 import { probeTautulli } from "./tautulli/client";
+import { probeWorkhorse } from "./workhorse/client";
 import type { CheckResult, ServiceStatus } from "./types";
 
 /**
@@ -28,6 +29,7 @@ const PROBES: Record<
   seerr: probeSeerr,
   radarr: probeRadarr,
   sonarr: probeSonarr,
+  workhorse: probeWorkhorse,
   studio: probeStudio,
   housewatcher: probeHouseWatcher,
 };
