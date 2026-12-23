@@ -1,15 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useLiveStatus } from "./useLiveStatus";
 
 interface StatusStripProps {
   /** Configured services, shown as "checking" until the first reply */
   services: { id: string; name: string }[];
+  /** Optional right-aligned action (e.g. Edit layout button) */
+  trailing?: ReactNode;
 }
 
-export function StatusStrip({ services: configured }: StatusStripProps) {
+export function StatusStrip({
+  services: configured,
+  trailing,
+}: StatusStripProps) {
   const router = useRouter();
   const { services, checkedAt, lost } = useLiveStatus();
 
@@ -72,10 +77,15 @@ export function StatusStrip({ services: configured }: StatusStripProps) {
           ),
         )
       )}
-      {checkedAt && (
-        <span className="ml-auto text-zinc-600">
-          Checked {checkedAt.toLocaleTimeString()}
-        </span>
+      {(checkedAt || trailing) && (
+        <div className="ml-auto flex items-center gap-3">
+          {checkedAt && (
+            <span className="text-zinc-600">
+              Checked {checkedAt.toLocaleTimeString()}
+            </span>
+          )}
+          {trailing}
+        </div>
       )}
     </section>
   );

@@ -17,7 +17,7 @@ export async function SonarrCard() {
       {queue.status === "unreachable" ? (
         <CardMessage>{queue.error}</CardMessage>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-4 group-data-[size=large]/tile:grid group-data-[size=large]/tile:grid-cols-1 group-data-[size=large]/tile:gap-6 group-data-[size=large]/tile:space-y-0 md:group-data-[size=large]/tile:grid-cols-2">
           <div>
             <h3 className="mb-2 text-xs font-medium text-zinc-500">
               Downloading
@@ -53,26 +53,35 @@ export async function SonarrCard() {
             {upcoming.status !== "ok" || upcoming.data.length === 0 ? (
               <p className="text-sm text-zinc-500">Nothing upcoming</p>
             ) : (
-              <ul className="space-y-1">
-                {upcoming.data.map((e) => (
-                  <li
-                    key={e.id}
-                    className="flex justify-between gap-2 text-sm"
-                  >
-                    <span className="truncate text-zinc-300">
-                      {e.series}{" "}
-                      <span className="text-zinc-500">
-                        {e.episodeLabel}
+              <>
+                <ul className="space-y-1">
+                  {upcoming.data.map((e, i) => (
+                    <li
+                      key={e.id}
+                      className={`flex justify-between gap-2 text-sm ${
+                        i >= 5 ? "group-data-[size=small]/tile:hidden" : ""
+                      }`}
+                    >
+                      <span className="truncate text-zinc-300">
+                        {e.series}{" "}
+                        <span className="text-zinc-500">
+                          {e.episodeLabel}
+                        </span>
                       </span>
-                    </span>
-                    {e.airDate && (
-                      <span className="shrink-0 text-xs text-zinc-500">
-                        {new Date(e.airDate).toLocaleDateString()}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+                      {e.airDate && (
+                        <span className="shrink-0 text-xs text-zinc-500">
+                          {new Date(e.airDate).toLocaleDateString()}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {upcoming.data.length > 5 && (
+                  <p className="mt-2 hidden text-xs text-zinc-500 group-data-[size=small]/tile:block">
+                    +{upcoming.data.length - 5} more upcoming
+                  </p>
+                )}
+              </>
             )}
           </div>
         </div>

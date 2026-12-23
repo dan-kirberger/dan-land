@@ -18,14 +18,14 @@ export async function TautulliNowPlayingCard() {
       ) : result.data.length === 0 ? (
         <CardMessage>Nothing playing</CardMessage>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-3 group-data-[size=large]/tile:grid group-data-[size=large]/tile:grid-cols-1 group-data-[size=large]/tile:gap-4 group-data-[size=large]/tile:space-y-0 md:group-data-[size=large]/tile:grid-cols-2">
           {result.data.map((s) => (
             <li key={s.id} className="flex gap-3">
               {s.thumb && (
                 <img
-                  src={tautulliImageUrl(s.thumb, 120)}
+                  src={tautulliImageUrl(s.thumb, 180)}
                   alt=""
-                  className="h-16 w-11 shrink-0 rounded object-cover"
+                  className="h-16 w-11 shrink-0 rounded object-cover group-data-[size=large]/tile:h-24 group-data-[size=large]/tile:w-16"
                 />
               )}
               <div className="min-w-0 flex-1">

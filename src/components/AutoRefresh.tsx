@@ -6,10 +6,11 @@ import { useEffect } from "react";
 const REFRESH_MS = 30_000;
 
 /** Re-renders the page's server components regularly while the tab is visible. */
-export function AutoRefresh() {
+export function AutoRefresh({ paused = false }: { paused?: boolean }) {
   const router = useRouter();
 
   useEffect(() => {
+    if (paused) return;
     const refresh = () => {
       if (document.visibilityState === "visible") router.refresh();
     };
@@ -19,7 +20,7 @@ export function AutoRefresh() {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [router]);
+  }, [router, paused]);
 
   return null;
 }
