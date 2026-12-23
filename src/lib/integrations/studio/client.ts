@@ -14,10 +14,12 @@ import type {
 export async function probeStudio(
   c: ServiceConfig,
 ): Promise<string | undefined> {
-  const info = await fetchJson<{ version?: string; printer?: object }>(
-    `${c.baseUrl}/api/info`,
-  );
-  if (!info.printer) throw wrongApp();
+  const info = await fetchJson<{
+    version?: string;
+    printer?: object;
+    printers?: unknown[];
+  }>(`${c.baseUrl}/api/info`);
+  if (!info.printer && !Array.isArray(info.printers)) throw wrongApp();
   return info.version;
 }
 
@@ -72,7 +74,7 @@ function toStatus(snapshot: PrinterSnapshot): PrinterStatus {
     remainingMin: job.remaining_min ?? undefined,
     layer:
       job.layer !== null && job.total_layers
-        ? `${job.layer} of ${job.total_layers}`
+        ? `${job.layer}/${job.total_layers}`
         : undefined,
     temps: [
       ...t.extruders.flatMap((e) => toTemp(e.label, e.temp_c, e.target_c)),
@@ -83,17 +85,34 @@ function toStatus(snapshot: PrinterSnapshot): PrinterStatus {
   };
 }
 
-export async function getPrinterStatus(): Promise<
-  IntegrationResult<PrinterStatus>
+function isSnapshot(value: unknown): value is PrinterSnapshot {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as PrinterSnapshot).connected === "boolean"
+  );
+}
+
+export async function getPrinterStatuses(): Promise<
+  IntegrationResult<PrinterStatus[]>
 > {
   const c = serviceConfig("studio");
   if (!c) return { status: "disabled" };
   try {
-    const snapshot = await fetchJson<PrinterSnapshot>(
-      `${c.baseUrl}/api/printer`,
-    );
-    if (typeof snapshot.connected !== "boolean") throw wrongApp();
-    return { status: "ok", data: toStatus(snapshot) };
+    const raw = await fetchJson<
+      PrinterSnapshot | { printers?: unknown[] }
+    >(`${c.baseUrl}/api/printer`);
+    if (
+      typeof raw === "object" &&
+      raw !== null &&
+      "printers" in raw &&
+      Array.isArray(raw.printers)
+    ) {
+      if (!raw.printers.every(isSnapshot)) throw wrongApp();
+      return { status: "ok", data: raw.printers.map(toStatus) };
+    }
+    if (!isSnapshot(raw)) throw wrongApp();
+    return { status: "ok", data: [toStatus(raw)] };
   } catch (err) {
     return asUnreachable(err);
   }
