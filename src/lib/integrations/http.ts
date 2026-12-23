@@ -34,6 +34,28 @@ export async function fetchJson<T>(
   url: string,
   headers: Record<string, string> = {},
 ): Promise<T> {
+  return requestJson<T>(url, {
+    headers: { Accept: "application/json", ...headers },
+  });
+}
+
+export async function postJson<T>(
+  url: string,
+  payload: unknown,
+  headers: Record<string, string> = {},
+): Promise<T> {
+  return requestJson<T>(url, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      ...headers,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+async function requestJson<T>(url: string, init: RequestInit): Promise<T> {
   if (!URL.canParse(url)) {
     throw new IntegrationError("invalid URL", "The URL isn't valid.");
   }
@@ -42,7 +64,7 @@ export async function fetchJson<T>(
   let body: string;
   try {
     res = await fetch(url, {
-      headers: { Accept: "application/json", ...headers },
+      ...init,
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

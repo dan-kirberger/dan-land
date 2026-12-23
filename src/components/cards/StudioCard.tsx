@@ -1,4 +1,4 @@
-import { serviceWebUrl } from "@/lib/config/services";
+import { serviceWebLinks } from "@/lib/config/services";
 import { getPrinterStatuses } from "@/lib/integrations/studio/client";
 import type {
   PrinterState,
@@ -26,7 +26,7 @@ export async function StudioCard() {
   const result = await getPrinterStatuses();
   if (result.status === "disabled") return null;
 
-  const studio = serviceWebUrl("studio");
+  const studioLinks = serviceWebLinks("studio", "/#/printer");
   const singleName =
     result.status === "ok" && result.data.length === 1
       ? result.data[0].name
@@ -37,7 +37,7 @@ export async function StudioCard() {
       compact
       title="Studio"
       meta={singleName}
-      href={studio && `${studio}/#/printer`}
+      links={studioLinks}
     >
       {result.status === "unreachable" ? (
         <CardMessage compact>{result.error}</CardMessage>

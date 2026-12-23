@@ -13,6 +13,7 @@ import { SERVICES, type ServiceId } from "./services";
 import { probeSonarr } from "./sonarr/client";
 import { probeStudio } from "./studio/client";
 import { probeTautulli } from "./tautulli/client";
+import { probeUnraid } from "./unraid/client";
 import { probeWorkhorse } from "./workhorse/client";
 import type { CheckResult, ServiceStatus } from "./types";
 
@@ -24,6 +25,7 @@ const PROBES: Record<
   ServiceId,
   (c: ServiceConfig) => Promise<string | undefined>
 > = {
+  unraid: probeUnraid,
   tautulli: probeTautulli,
   sabnzbd: probeSabnzbd,
   seerr: probeSeerr,

@@ -6,6 +6,7 @@ import {
   usesApiKey,
   type ServiceId,
 } from "@/lib/integrations/services";
+import { isTailscaleHost } from "@/lib/dashboard/links";
 
 // Settings saved from the UI: one JSON file, plaintext, readable only by the
 // app's user (same approach as Radarr/Sonarr's config.xml). Encrypting it would
@@ -16,10 +17,17 @@ export interface StoredService {
   apiKey: string;
 }
 
+export interface StoredServiceLinks {
+  /** LAN / internal browser URL */
+  internal?: string;
+  /** Tailscale / external browser URL */
+  external?: string;
+}
+
 export interface StoredConfig {
   services: Partial<Record<ServiceId, StoredService>>;
-  /** Address the browser should open, when it differs from the internal URL */
-  links: Partial<Record<ServiceId, string>>;
+  /** Addresses the browser should open, when they differ from the server URL */
+  links: Partial<Record<ServiceId, StoredServiceLinks>>;
 }
 
 /** A read/write failure with display-ready text. */
@@ -56,13 +64,42 @@ export function readConfig(): StoredConfig {
           apiKey: String(service.apiKey ?? ""),
         };
       }
-      const link = parsed.links?.[id];
-      if (link) config.links[id] = String(link);
+      const link = (parsed.links as Record<string, unknown> | undefined)?.[id];
+      const normalizedLinks = parseStoredLinks(link);
+      if (normalizedLinks) config.links[id] = normalizedLinks;
     }
     return config;
   } catch {
     throw new ConfigStoreError("The settings file is damaged (invalid JSON).");
   }
+}
+
+/**
+ * Supports both the current `{ internal?, external? }` format and the legacy
+ * single-string format from earlier settings.json files.
+ */
+function parseStoredLinks(raw: unknown): StoredServiceLinks | undefined {
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (!trimmed || !URL.canParse(trimmed)) return undefined;
+    const host = new URL(trimmed).hostname;
+    return isTailscaleHost(host) ? { external: trimmed } : { internal: trimmed };
+  }
+  if (!raw || typeof raw !== "object") return undefined;
+  const record = raw as Record<string, unknown>;
+  const internal =
+    typeof record.internal === "string" && URL.canParse(record.internal.trim())
+      ? record.internal.trim()
+      : undefined;
+  const external =
+    typeof record.external === "string" && URL.canParse(record.external.trim())
+      ? record.external.trim()
+      : undefined;
+  if (!internal && !external) return undefined;
+  return {
+    ...(internal ? { internal } : {}),
+    ...(external ? { external } : {}),
+  };
 }
 
 /**
