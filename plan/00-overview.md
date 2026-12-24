@@ -17,7 +17,7 @@ Browser (LAN/Tailscale only) ──> dan-land (Next.js container on Unraid)
                                     │  server-side only
                                     ├──> Tautulli   (Plex activity/library data — see note below)
                                     ├──> SABnzbd, Radarr, Sonarr, Seerr
-                                    ├──> Workhorse (GPU status), Studio (3D printer status), House Watcher
+                                    ├──> Workhorse (GPU status), Studio (3D printer status), House Watcher, T3 Code
                                     └──> Unraid host APIs     (system stats, docker)
 ```
 
@@ -63,6 +63,7 @@ Key rule: the browser only ever talks to dan-land. All service credentials and L
 - [x] Internal (LAN) vs external (Tailscale) browser links per service with a per-device LAN / Tailscale toggle on the dashboard
 - [x] Compact Workhorse (GPU) and Studio (3D printer) status panels (Studio owns the MQTT connection to the printer; Workhorse exposes read-only `/health`)
 - [x] House Watcher link card, showing whether its devices are demo or live. Real device data waits on Home Assistant ([#11](https://github.com/dan-kirberger/dan-land/issues/11))
+- [x] T3 Code quick-launch card with live reachability and LAN / Tailscale link support ([#23](https://github.com/dan-kirberger/dan-land/issues/23))
 - [x] Configurable card layout (edit mode, drag/arrow reorder, Small/Large tile sizes, saved per device in localStorage)
 - [ ] More integrations
 - [x] Health/status strip (which services are up)

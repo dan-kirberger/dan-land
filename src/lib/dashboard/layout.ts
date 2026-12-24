@@ -14,6 +14,7 @@ export const TILE_IDS = [
   "radarr",
   "sonarr",
   "housewatcher",
+  "t3code",
 ] as const;
 
 export type TileId = (typeof TILE_IDS)[number];
@@ -75,6 +76,11 @@ export const TILE_META: Record<TileId, TileMeta> = {
   housewatcher: {
     id: "housewatcher",
     label: "House Watcher",
+    defaultSize: "small",
+  },
+  t3code: {
+    id: "t3code",
+    label: "T3 Code",
     defaultSize: "small",
   },
 };
