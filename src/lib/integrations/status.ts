@@ -12,6 +12,7 @@ import { probeSeerr } from "./seerr/client";
 import { SERVICES, type ServiceId } from "./services";
 import { probeSonarr } from "./sonarr/client";
 import { probeStudio } from "./studio/client";
+import { probeT3Code } from "./t3code/client";
 import { probeTautulli } from "./tautulli/client";
 import { probeUnraid } from "./unraid/client";
 import { probeWorkhorse } from "./workhorse/client";
@@ -34,6 +35,7 @@ const PROBES: Record<
   workhorse: probeWorkhorse,
   studio: probeStudio,
   housewatcher: probeHouseWatcher,
+  t3code: probeT3Code,
 };
 
 export async function checkService(

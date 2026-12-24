@@ -8,6 +8,7 @@ import {
 import { Card, CardSkeleton } from "@/components/cards/Card";
 import { HouseWatcherCard } from "@/components/cards/HouseWatcherCard";
 import { StudioCard } from "@/components/cards/StudioCard";
+import { T3CodeCard } from "@/components/cards/T3CodeCard";
 import { UnraidCard } from "@/components/cards/UnraidCard";
 import { WorkhorseCard } from "@/components/cards/WorkhorseCard";
 import { SabnzbdCard } from "@/components/cards/SabnzbdCard";
@@ -176,6 +177,16 @@ export default async function Dashboard() {
       content: (
         <Suspense fallback={<CardSkeleton title="House Watcher" />}>
           <HouseWatcherCard />
+        </Suspense>
+      ),
+    });
+  }
+  if (enabled("t3code")) {
+    tiles.push({
+      id: "t3code",
+      content: (
+        <Suspense fallback={<CardSkeleton title="T3 Code" />}>
+          <T3CodeCard />
         </Suspense>
       ),
     });

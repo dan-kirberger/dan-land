@@ -11,6 +11,7 @@ export const SERVICE_IDS = [
   "workhorse",
   "studio",
   "housewatcher",
+  "t3code",
 ] as const;
 
 export type ServiceId = (typeof SERVICE_IDS)[number];
@@ -87,6 +88,13 @@ export const SERVICES: ServiceInfo[] = [
     name: "House Watcher",
     summary: "Link to the 3D dollhouse, and whether its devices are live.",
     urlExample: "http://house-watcher:8000",
+    keyHint: null,
+  },
+  {
+    id: "t3code",
+    name: "T3 Code",
+    summary: "Quick-launch link to T3 Code in the browser and live server reachability.",
+    urlExample: "http://192.168.1.10:3773",
     keyHint: null,
   },
 ];
