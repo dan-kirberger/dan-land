@@ -13,7 +13,7 @@ A personal hub for the Unraid homelab: one place to see what's happening across 
 ## Shape of the system
 
 ```
-Browser (LAN/Tailscale only) ──> dan-land (Next.js container on Unraid)
+Browser, TV app (LAN/Tailscale only) ──> dan-land (Next.js container on Unraid)
                                     │  server-side only
                                     ├──> Tautulli   (Plex activity/library data — see note below)
                                     ├──> SABnzbd, Radarr, Sonarr, Seerr
@@ -55,9 +55,6 @@ Key rule: the browser only ever talks to dan-land. All service credentials and L
 - [ ] Evaluate Recyclarr; first goal: block Dolby Vision without HDR fallback (Profile 5)
 - [ ] Frigate config rework, see [06-frigate.md](06-frigate.md)
 
-### Someday / maybe
-- Android TV companion app (see parking-lot notes in [03-dashboard-ideas.md](03-dashboard-ideas.md)) — build the web app API-first so this stays easy
-
 ### M3 — Mega dashboard
 - [x] Unraid host status card via Unraid's native GraphQL API (hostname, CPU/RAM, GPU info/temps, array/cache usage, parity check, per-disk view in Large tile)
 - [x] Internal (LAN) vs external (Tailscale) browser links per service with a per-device LAN / Tailscale toggle on the dashboard
@@ -65,6 +62,7 @@ Key rule: the browser only ever talks to dan-land. All service credentials and L
 - [x] House Watcher link card, showing whether its devices are demo or live. Real device data waits on Home Assistant ([#11](https://github.com/dan-kirberger/dan-land/issues/11))
 - [x] T3 Code quick-launch card with live reachability and LAN / Tailscale link support ([#23](https://github.com/dan-kirberger/dan-land/issues/23))
 - [x] Configurable card layout (edit mode, drag/arrow reorder, Small/Large tile sizes, saved per device in localStorage)
+- [ ] Android TV app for the Shield ([#12](https://github.com/dan-kirberger/dan-land/issues/12)): first sketch in `android-tv/`, not yet tried on a real one. See [07-android-tv.md](07-android-tv.md)
 - [ ] More integrations
 - [x] Health/status strip (which services are up)
 - [ ] Mobile-friendly (this will get used from the couch)
@@ -79,5 +77,6 @@ Key rule: the browser only ever talks to dan-land. All service credentials and L
 | [04-todo.md](04-todo.md) | Map of open GitHub issues (status lives on the issues) |
 | [05-arr-management.md](05-arr-management.md) | Managing *arr config safely: private `homelab-state` repo, change protocol, Recyclarr, Dolby Vision P5 avoidance |
 | [06-frigate.md](06-frigate.md) | Getting Frigate camera monitoring working again; overlap with house-watcher |
+| [07-android-tv.md](07-android-tv.md) | Android TV app: decisions and next steps |
 
 Update the checkboxes above as work lands; add new numbered docs for new topics.

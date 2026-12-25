@@ -1,9 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- artwork comes through our own
    proxy route; next/image optimization would just re-proxy it */
-import {
-  getActivity,
-  tautulliImageUrl,
-} from "@/lib/integrations/tautulli/client";
+import { getActivity } from "@/lib/integrations/tautulli/client";
+import { tautulliImageUrl } from "@/lib/integrations/tautulli/image";
 import { serviceWebLinks } from "@/lib/config/services";
 import { Card, CardMessage } from "./Card";
 

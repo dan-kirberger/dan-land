@@ -33,7 +33,7 @@ npm install
 npm run dev
 ```
 
-Endpoints: `GET /api/health` (is dan-land up: build version and which integrations are configured) and `GET /api/status` (live check of each configured service).
+Endpoints: `GET /api/health` (is dan-land up: build version and which integrations are configured) and `GET /api/status` (live check of each configured service), and `GET /api/v1/dashboard` (the whole dashboard as JSON, for the TV app).
 
 ### Secret scanning (gitleaks)
 
@@ -42,6 +42,10 @@ This repo uses a tracked Git pre-commit hook (`.githooks/pre-commit`) to block a
 - Install `gitleaks`: `winget install Gitleaks.Gitleaks` (Windows), `brew install gitleaks` (macOS), or from [gitleaks releases](https://github.com/gitleaks/gitleaks/releases) (Linux).
 - Enable hooks once per clone: `git config core.hooksPath .githooks` (also runs automatically on `npm install`).
 - Emergency bypass: `SKIP_GITLEAKS=1 git commit ...`.
+
+## Android TV app
+
+A sideloaded app for the Nvidia Shield lives in [android-tv/](android-tv/README.md).
 
 ## Docs
 
@@ -52,3 +56,4 @@ This repo uses a tracked Git pre-commit hook (`.githooks/pre-commit`) to block a
 - [plan/04-todo.md](plan/04-todo.md) — GitHub issue map
 - [plan/05-arr-management.md](plan/05-arr-management.md) — safe *arr config management
 - [plan/06-frigate.md](plan/06-frigate.md) — Frigate camera monitoring rework
+- [plan/07-android-tv.md](plan/07-android-tv.md) — Android TV app

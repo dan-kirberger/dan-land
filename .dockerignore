@@ -11,4 +11,5 @@ docker-compose*.yml
 .dockerignore
 .claude
 unraid
+android-tv
 .data

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">dan-land</string>
+
+    <!-- What shows before Compose draws its first frame -->
+    <color name="background">#FF09090B</color>
+    <style name="Theme.DanLand" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+</resources>
