@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Gradle writes JS into its HTML reports
+    "android-tv/**",
   ]),
 ]);
 

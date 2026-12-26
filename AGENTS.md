@@ -20,6 +20,8 @@ A personal hub / mega-dashboard for Dan's Unraid homelab: read-only live data fr
 - `npm run dev` — dev server
 - `npm run build` — production build (also what the Docker image runs)
 - `npm run lint` — eslint
+- `npm test` — unit tests
+- Android TV app: see `android-tv/README.md`
 
 ## Conventions
 
@@ -27,9 +29,10 @@ A personal hub / mega-dashboard for Dan's Unraid homelab: read-only live data fr
 - **This repo is public.** Never commit details of Dan's actual setup (IPs, tailnet names, indexers, camera layouts, smart-home device inventories / entity lists / hub hardware, config exports). Those go in the private `homelab-state` repo, and secrets go in neither (see `plan/05-arr-management.md`). In this repo, stick to generic integration contracts/APIs (e.g. Home Assistant REST/WebSocket shape or `house-watcher`'s basic API), never the real devices behind them.
 - Service URLs and API keys come from `/settings` (saved to `CONFIG_DIR/settings.json`) or env vars, which take priority. Read them only through `serviceConfig()` in `src/lib/config/services.ts`. A saved key is never sent to the browser, and is only sent to the server it was saved for. Document every new env var in `.env.example` with a comment.
 - Server-side code talks to Unraid services; the browser talks only to this app. Don't leak internal LAN URLs or service tokens to the client — integration calls go through route handlers / server components.
+- `GET /api/v1/dashboard` (`src/lib/feed/`) feeds the sideloaded Android TV app in `android-tv/`, which is often older than the server. Only add to its shape, never remove or rename. To put a new integration on the TV, add it to `src/lib/feed/build.ts`.
 - Each Unraid service integration is its own module under `src/lib/integrations/` so they can be added/removed independently. See `plan/03-dashboard-ideas.md` for the integration wishlist.
 
 ## Deployment notes
 
-- CI: `.github/workflows/` — lint/build on PR, build+push multi-arch image to GHCR on main.
+- CI: `.github/workflows/` — lint/test/build on PR, build+push multi-arch image to GHCR on main.
 - Image is deployed on Unraid via the Docker template / compose; `plan/02-deployment.md` has the full flow including how updates get pulled.
