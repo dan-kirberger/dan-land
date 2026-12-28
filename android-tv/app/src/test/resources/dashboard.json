@@ -26,6 +26,45 @@
       "messages": []
     },
     {
+      "id": "weather",
+      "title": "Weather",
+      "layout": "cards",
+      "items": [
+        {
+          "id": "weather-now",
+          "title": "44° · Partly Cloudy",
+          "subtitle": "Demo City, US · H 48° · L 30°",
+          "detail": "Feels 39° · 11 mph NW · 20% precip",
+          "tone": "warning",
+          "destination": "weather"
+        },
+        {
+          "id": "weather-alert",
+          "title": "Wind Advisory",
+          "subtitle": "Active NWS alert",
+          "detail": "Wind Advisory in effect until 7 PM EST",
+          "date": "2026-12-26T00:00:00Z",
+          "tone": "warning",
+          "destination": "weather"
+        },
+        {
+          "id": "weather-tonight",
+          "title": "Tonight · 30°",
+          "subtitle": "Mostly Clear",
+          "detail": "40% precip · 5 to 10 mph NW",
+          "destination": "weather"
+        },
+        {
+          "id": "weather-day-2026-12-26",
+          "title": "Saturday · 52° / 35°",
+          "subtitle": "Sunny",
+          "detail": "5% precip · 8 mph SW",
+          "destination": "weather"
+        }
+      ],
+      "messages": []
+    },
+    {
       "id": "systems",
       "title": "Systems",
       "layout": "cards",

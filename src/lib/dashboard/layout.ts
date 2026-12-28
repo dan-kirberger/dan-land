@@ -4,6 +4,7 @@
 export const LAYOUT_STORAGE_KEY = "dan-land:dashboard-layout:v1";
 
 export const TILE_IDS = [
+  "weather",
   "unraid",
   "workhorse",
   "studio",
@@ -28,6 +29,11 @@ export interface TileMeta {
 }
 
 export const TILE_META: Record<TileId, TileMeta> = {
+  weather: {
+    id: "weather",
+    label: "Weather",
+    defaultSize: "small",
+  },
   unraid: {
     id: "unraid",
     label: "Unraid",

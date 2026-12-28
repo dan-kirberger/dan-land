@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ServiceForms } from "@/components/settings/ServiceForms";
 import { SignInForm } from "@/components/settings/SignInForm";
+import { WeatherForm } from "@/components/settings/WeatherForm";
 import { button } from "@/components/settings/styles";
 import { adminEnabled, isAdmin, isHttps } from "@/lib/auth/admin";
 import { allServiceSettings } from "@/lib/config/services";
+import { weatherSettings } from "@/lib/config/weather";
 import { ConfigStoreError, readConfig } from "@/lib/config/store";
 import { signOutAction } from "./actions";
 
@@ -53,6 +55,7 @@ export default async function SettingsPage() {
       </div>
       {insecure}
       <StoreProblem />
+      <WeatherForm saved={weatherSettings()} />
       <ServiceForms settings={allServiceSettings()} />
     </div>
   );

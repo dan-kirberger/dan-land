@@ -23,6 +23,7 @@ import type {
   WorkhorseState,
   WorkhorseStatus,
 } from "../integrations/workhorse/types.ts";
+import type { WeatherForecast } from "../integrations/weather/types.ts";
 import type {
   DashboardFeed,
   FeedItem,
@@ -32,6 +33,7 @@ import type {
 
 export interface FeedSources {
   activity: IntegrationResult<TautulliSession[]>;
+  weather: IntegrationResult<WeatherForecast>;
   unraid: IntegrationResult<UnraidStatus>;
   workhorse: IntegrationResult<WorkhorseStatus>;
   printers: IntegrationResult<PrinterStatus[]>;
@@ -46,6 +48,9 @@ export function buildFeed(sources: FeedSources, now: Date): DashboardFeed {
   const sections = [
     section("now-playing", "Now playing", "cards", "Nothing playing", [
       from("Tautulli", sources.activity, (all) => all.map(session)),
+    ]),
+    section("weather", "Weather", "cards", "No forecast available", [
+      from("Weather", sources.weather, weatherItems),
     ]),
     section("systems", "Systems", "cards", "Nothing to report", [
       from("Unraid", sources.unraid, (s) => [unraid(s)]),
@@ -259,6 +264,113 @@ function recent(m: TautulliRecentItem): FeedItem {
     subtitle: m.year ? String(m.year) : undefined,
     image: m.thumb && tautulliImageUrl(m.thumb, 300),
   };
+}
+
+function weatherItems(forecast: WeatherForecast): FeedItem[] {
+  const { location, current, alerts, daily } = forecast;
+  const items: FeedItem[] = [];
+
+  const highLow = line(
+    current.highF !== undefined && `H ${current.highF}°`,
+    current.lowF !== undefined && `L ${current.lowF}°`,
+  );
+  const wind =
+    current.windSpeedMph !== undefined
+      ? [
+          `${current.windSpeedMph} mph`,
+          current.windDirection,
+        ]
+          .filter(Boolean)
+          .join(" ")
+      : undefined;
+
+  const topAlert = alerts[0];
+  const currentTone: FeedTone = topAlert
+    ? topAlert.severity === "extreme" || topAlert.severity === "severe"
+      ? "bad"
+      : "warning"
+    : "active";
+
+  items.push({
+    id: "weather-now",
+    title: `${current.tempF}° · ${current.condition}`,
+    subtitle: line(location.name, highLow),
+    detail: line(
+      current.feelsLikeF !== undefined && `Feels ${current.feelsLikeF}°`,
+      wind,
+      current.precipChance !== undefined &&
+        current.precipChance > 0 &&
+        `${current.precipChance}% precip`,
+    ),
+    tone: currentTone,
+    destination: "weather",
+  });
+
+  if (topAlert) {
+    items.push({
+      id: "weather-alert",
+      title: topAlert.event,
+      subtitle:
+        alerts.length > 1
+          ? `${alerts.length} active NWS alerts`
+          : "Active NWS alert",
+      detail: topAlert.headline,
+      date: topAlert.expires,
+      tone:
+        topAlert.severity === "extreme" || topAlert.severity === "severe"
+          ? "bad"
+          : "warning",
+      destination: "weather",
+    });
+  }
+
+  const today = daily[0];
+  if (today?.day && today.night) {
+    items.push({
+      id: "weather-tonight",
+      title: `${today.night.name} · ${today.night.tempF}°`,
+      subtitle: today.night.condition,
+      detail: line(
+        today.night.precipChance !== undefined &&
+          today.night.precipChance > 0 &&
+          `${today.night.precipChance}% precip`,
+        [today.night.windSpeed, today.night.windDirection]
+          .filter(Boolean)
+          .join(" ") || undefined,
+      ),
+      destination: "weather",
+    });
+  }
+
+  const upcomingCount = topAlert ? 1 : 2;
+  for (const day of daily.slice(1, 1 + upcomingCount)) {
+    const temps =
+      day.highF !== undefined && day.lowF !== undefined
+        ? `${day.highF}° / ${day.lowF}°`
+        : day.highF !== undefined
+          ? `${day.highF}°`
+          : day.lowF !== undefined
+            ? `${day.lowF}°`
+            : undefined;
+    items.push({
+      id: `weather-day-${day.id}`,
+      title: line(day.name, temps) ?? day.name,
+      subtitle: day.condition,
+      detail: line(
+        day.precipChance !== undefined &&
+          day.precipChance > 0 &&
+          `${day.precipChance}% precip`,
+        day.windSummary,
+      ),
+      tone:
+        day.precipChance !== undefined && day.precipChance >= 50
+          ? "active"
+          : undefined,
+      destination: "weather",
+    });
+  }
+
+  return items;
 }
 
 const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;

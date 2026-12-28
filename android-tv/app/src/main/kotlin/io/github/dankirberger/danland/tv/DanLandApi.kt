@@ -17,25 +17,46 @@ import okhttp3.Request
 class FeedException(message: String) : Exception(message)
 
 private val client = OkHttpClient.Builder()
-    // dan-land gives each service 5 seconds, and some take two requests
+    // dan-land gives each service 5-8 seconds, and some take multiple requests
     .callTimeout(20, TimeUnit.SECONDS)
     .readTimeout(20, TimeUnit.SECONDS)
     .build()
 
-suspend fun fetchFeed(server: HttpUrl): Feed {
-    val request = Request.Builder().url(server.resolve("/api/v1/dashboard")!!).build()
+suspend fun fetchFeed(server: HttpUrl): Feed = fetchEndpoint(
+    server = server,
+    path = "/api/v1/dashboard",
+    notFoundMessage = "That server has no TV dashboard. If it's dan-land, it needs updating.",
+    parse = ::parseFeed,
+)
+
+suspend fun fetchWeather(server: HttpUrl): WeatherForecast = fetchEndpoint(
+    server = server,
+    path = "/api/v1/weather",
+    notFoundMessage = "Weather isn't configured on dan-land yet. Set a US ZIP code in Settings.",
+    parse = ::parseWeather,
+)
+
+private suspend fun <T> fetchEndpoint(
+    server: HttpUrl,
+    path: String,
+    notFoundMessage: String,
+    parse: (String) -> T,
+): T {
+    val request = Request.Builder().url(server.resolve(path)!!).build()
     try {
         return runInterruptible(Dispatchers.IO) {
             client.newCall(request).execute().use { response ->
                 if (response.code == 404) {
-                    throw FeedException("That server has no TV dashboard. If it's dan-land, it needs updating.")
+                    throw FeedException(notFoundMessage)
                 }
                 if (!response.isSuccessful) {
                     throw FeedException("dan-land answered with an error (HTTP ${response.code}).")
                 }
-                parseFeed(response.body.string())
+                parse(response.body.string())
             }
         }
+    } catch (e: FeedException) {
+        throw e
     } catch (_: SerializationException) {
         throw FeedException("Something answered, but it isn't dan-land. Check the port.")
     } catch (_: UnknownHostException) {

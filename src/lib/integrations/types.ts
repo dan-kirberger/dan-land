@@ -23,8 +23,10 @@ export type CheckResult =
       message: string;
     };
 
+export type StatusId = ServiceId | "weather";
+
 export interface ServiceStatus {
-  id: ServiceId;
+  id: StatusId;
   name: string;
   check: CheckResult;
 }

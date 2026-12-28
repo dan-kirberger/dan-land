@@ -1,8 +1,9 @@
 # dan-land for Android TV
 
-The dashboard on a TV, built for the Nvidia Shield. Kotlin and Compose for TV. It only talks to dan-land's `GET /api/v1/dashboard`. Design notes and next steps are in [plan/07-android-tv.md](../plan/07-android-tv.md).
+The dashboard on a TV, built for the Nvidia Shield. Kotlin and Compose for TV. It talks to dan-land's `GET /api/v1/dashboard` for the main rows and dedicated screen endpoints like `GET /api/v1/weather` when pressing a tile to drill in. Design notes and next steps are in [plan/07-android-tv.md](../plan/07-android-tv.md).
 
 ![Dashboard on a TV](../docs/screenshots/android-tv-dashboard.png)
+![Weather forecast on a TV](../docs/screenshots/android-tv-weather.png)
 
 ## Build
 

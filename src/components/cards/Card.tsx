@@ -11,6 +11,8 @@ interface CardProps {
   href?: string;
   /** Internal (LAN) and external (Tailscale) browser links */
   links?: ServiceWebLinks;
+  /** Optional custom header action (e.g. an in-app Next.js Link) */
+  action?: ReactNode;
   /** Tighter spacing for compact status panels */
   compact?: boolean;
   children: ReactNode;
@@ -22,6 +24,7 @@ export function Card({
   metaTitle,
   href,
   links,
+  action,
   compact = false,
   children,
 }: CardProps) {
@@ -53,15 +56,16 @@ export function Card({
             </span>
           )}
         </div>
-        {(links || href) && (
-          <ServiceLink
-            links={links}
-            href={href}
-            className="shrink-0 text-xs text-zinc-500 transition-colors hover:text-zinc-300"
-          >
-            open ↗
-          </ServiceLink>
-        )}
+        {action ??
+          ((links || href) && (
+            <ServiceLink
+              links={links}
+              href={href}
+              className="shrink-0 text-xs text-zinc-500 transition-colors hover:text-zinc-300"
+            >
+              open ↗
+            </ServiceLink>
+          ))}
       </header>
       {children}
     </section>
