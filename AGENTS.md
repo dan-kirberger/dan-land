@@ -36,3 +36,4 @@ A personal hub / mega-dashboard for Dan's Unraid homelab: read-only live data fr
 
 - CI: `.github/workflows/` — lint/test/build on PR, build+push multi-arch image to GHCR on main.
 - Image is deployed on Unraid via the Docker template / compose; `plan/02-deployment.md` has the full flow including how updates get pulled.
+- **Android TV sideloading:** Private local device details (Shield LAN/ADB address, local SDK/`adb` paths, and push commands) live in `homelab-local.md` on the `studio` share (`\\VAULT\studio`, e.g. `S:\homelab-local.md` on Windows) — never commit them here. When changing `android-tv/`, check that file and build + push the updated debug APK to the Shield if reachable.
