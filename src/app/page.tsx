@@ -10,6 +10,7 @@ import { HouseWatcherCard } from "@/components/cards/HouseWatcherCard";
 import { StudioCard } from "@/components/cards/StudioCard";
 import { T3CodeCard } from "@/components/cards/T3CodeCard";
 import { UnraidCard } from "@/components/cards/UnraidCard";
+import { WeatherCard } from "@/components/cards/WeatherCard";
 import { WorkhorseCard } from "@/components/cards/WorkhorseCard";
 import { SabnzbdCard } from "@/components/cards/SabnzbdCard";
 import { TautulliNowPlayingCard } from "@/components/cards/TautulliNowPlayingCard";
@@ -18,6 +19,7 @@ import { RadarrCard } from "@/components/cards/RadarrCard";
 import { SonarrCard } from "@/components/cards/SonarrCard";
 import { SeerrCard } from "@/components/cards/SeerrCard";
 import { missingEnvVar, serviceConfig } from "@/lib/config/services";
+import { weatherConfig, weatherEnvProblem } from "@/lib/config/weather";
 import { defaultLinkModeForHost } from "@/lib/dashboard/links";
 import { SERVICES, type ServiceId } from "@/lib/integrations/services";
 
@@ -26,13 +28,32 @@ export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
   // Half-configured services count: the strip explains what's missing
-  const active = SERVICES.filter(
+  const activeServices = SERVICES.filter(
     ({ id }) => serviceConfig(id) || missingEnvVar(id),
   );
-  const inactive = SERVICES.filter((s) => !active.includes(s));
+  const inactiveServices = SERVICES.filter((s) => !activeServices.includes(s));
+  const weatherEnabled = weatherConfig() !== null;
+  const weatherActive = weatherEnabled || weatherEnvProblem() !== null;
+  const active = [
+    ...(weatherActive ? [{ id: "weather", name: "Weather" }] : []),
+    ...activeServices.map(({ id, name }) => ({ id, name })),
+  ];
+  const inactiveNames = [
+    ...(!weatherActive ? ["Weather"] : []),
+    ...inactiveServices.map((s) => s.name),
+  ];
   const enabled = (id: ServiceId) => serviceConfig(id) !== null;
 
   if (active.length === 0) {
+    const allCards = [
+      {
+        id: "weather",
+        name: "Weather (NWS)",
+        summary:
+          "Current conditions, 24-hour hourly forecast, 7-day outlook, and active NWS alerts.",
+      },
+      ...SERVICES,
+    ];
     return (
       <div className="space-y-6">
         <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
@@ -42,8 +63,8 @@ export default async function Dashboard() {
                 Dashboard shell is up and running
               </h1>
               <p className="mt-1 text-sm text-zinc-400">
-                Nothing is connected yet. Add a service in Settings and its
-                card appears here.
+                Nothing is connected yet. Add a service or weather location in
+                Settings and its card appears here.
               </p>
             </div>
             <Link
@@ -56,7 +77,7 @@ export default async function Dashboard() {
         </section>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {SERVICES.map((service) => (
+          {allCards.map((service) => (
             <Card key={service.id} title={service.name}>
               <div className="space-y-3">
                 <p className="text-sm text-zinc-400">{service.summary}</p>
@@ -81,6 +102,16 @@ export default async function Dashboard() {
     enabled("unraid") || enabled("workhorse") || enabled("studio");
   const tiles: DashboardTileSlot[] = [];
 
+  if (weatherEnabled) {
+    tiles.push({
+      id: "weather",
+      content: (
+        <Suspense fallback={<CardSkeleton compact title="Weather" />}>
+          <WeatherCard />
+        </Suspense>
+      ),
+    });
+  }
   if (enabled("unraid")) {
     tiles.push({
       id: "unraid",
@@ -195,15 +226,15 @@ export default async function Dashboard() {
   return (
     <div className="space-y-4">
       <DashboardBoard
-        services={active.map(({ id, name }) => ({ id, name }))}
+        services={active}
         autoRefresh={hasLivePanels}
         defaultLinkMode={defaultLinkMode}
         tiles={tiles}
       />
 
-      {inactive.length > 0 && (
+      {inactiveNames.length > 0 && (
         <p className="text-xs text-zinc-500">
-          Not configured: {inactive.map((s) => s.name).join(", ")}.{" "}
+          Not configured: {inactiveNames.join(", ")}.{" "}
           <Link
             href="/settings"
             className="underline underline-offset-2 hover:text-zinc-300"

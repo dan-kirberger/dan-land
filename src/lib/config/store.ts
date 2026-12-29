@@ -24,10 +24,19 @@ export interface StoredServiceLinks {
   external?: string;
 }
 
+export interface StoredWeather {
+  lat: number;
+  lon: number;
+  zip?: string;
+  label?: string;
+}
+
 export interface StoredConfig {
   services: Partial<Record<ServiceId, StoredService>>;
   /** Addresses the browser should open, when they differ from the server URL */
   links: Partial<Record<ServiceId, StoredServiceLinks>>;
+  /** National Weather Service coordinates and optional display label */
+  weather?: StoredWeather;
 }
 
 /** A read/write failure with display-ready text. */
@@ -68,6 +77,8 @@ export function readConfig(): StoredConfig {
       const normalizedLinks = parseStoredLinks(link);
       if (normalizedLinks) config.links[id] = normalizedLinks;
     }
+    const weather = parseStoredWeather(parsed.weather);
+    if (weather) config.weather = weather;
     return config;
   } catch {
     throw new ConfigStoreError("The settings file is damaged (invalid JSON).");
@@ -99,6 +110,37 @@ function parseStoredLinks(raw: unknown): StoredServiceLinks | undefined {
   return {
     ...(internal ? { internal } : {}),
     ...(external ? { external } : {}),
+  };
+}
+
+function parseStoredWeather(raw: unknown): StoredWeather | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const record = raw as Record<string, unknown>;
+  const lat = Number(record.lat);
+  const lon = Number(record.lon);
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lon) ||
+    lat < -90 ||
+    lat > 90 ||
+    lon < -180 ||
+    lon > 180
+  ) {
+    return undefined;
+  }
+  const zip =
+    typeof record.zip === "string" && /^\d{5}$/.test(record.zip.trim())
+      ? record.zip.trim()
+      : undefined;
+  const label =
+    typeof record.label === "string" && record.label.trim()
+      ? record.label.trim().slice(0, 80)
+      : undefined;
+  return {
+    lat: Math.round(lat * 10000) / 10000,
+    lon: Math.round(lon * 10000) / 10000,
+    ...(zip ? { zip } : {}),
+    ...(label ? { label } : {}),
   };
 }
 

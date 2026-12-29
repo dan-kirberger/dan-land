@@ -42,6 +42,11 @@ export interface FeedItem {
   /** Path on this server, e.g. "/api/tautulli/image?..." */
   image?: string;
   tone?: FeedTone;
+  /**
+   * Optional in-app screen to open when pressed on the TV, e.g. "weather".
+   * Older TV apps ignore unknown fields and keep showing the summary card.
+   */
+  destination?: string;
 }
 
 export type FeedTone = "good" | "active" | "warning" | "bad" | "muted";

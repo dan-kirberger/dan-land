@@ -28,12 +28,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private sealed interface Screen {
+    data object Dashboard : Screen
+    data object Weather : Screen
+}
+
 @Composable
 private fun App() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("settings", Context.MODE_PRIVATE) }
     var server by remember { mutableStateOf(prefs.getString("server", null)?.let(::parseServer)) }
     var editing by remember { mutableStateOf(false) }
+    var screen by remember { mutableStateOf<Screen>(Screen.Dashboard) }
 
     val current = server
     if (current == null || editing) {
@@ -44,14 +50,28 @@ private fun App() {
                 prefs.edit { putString("server", it.toString()) }
                 server = it
                 editing = false
+                screen = Screen.Dashboard
             },
         )
     } else {
-        DashboardScreen(
-            server = current,
-            state = pollFeed(current),
-            onChangeServer = { editing = true },
-        )
+        val dashboardState = pollFeed(current)
+        when (screen) {
+            Screen.Dashboard -> DashboardScreen(
+                server = current,
+                state = dashboardState,
+                onOpenDestination = { destination ->
+                    if (destination == "weather") screen = Screen.Weather
+                },
+                onChangeServer = { editing = true },
+            )
+            Screen.Weather -> {
+                BackHandler { screen = Screen.Dashboard }
+                WeatherScreen(
+                    server = current,
+                    onBack = { screen = Screen.Dashboard },
+                )
+            }
+        }
     }
 }
 

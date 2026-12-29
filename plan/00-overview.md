@@ -18,6 +18,7 @@ Browser, TV app (LAN/Tailscale only) ──> dan-land (Next.js container on Unra
                                     ├──> Tautulli   (Plex activity/library data — see note below)
                                     ├──> SABnzbd, Radarr, Sonarr, Seerr
                                     ├──> Workhorse (GPU status), Studio (3D printer status), House Watcher, T3 Code
+                                    ├──> National Weather Service (api.weather.gov — current, hourly, 7-day, alerts)
                                     └──> Unraid host APIs     (system stats, docker)
 ```
 
@@ -61,6 +62,7 @@ Key rule: the browser only ever talks to dan-land. All service credentials and L
 - [x] Compact Workhorse (GPU) and Studio (3D printer) status panels (Studio owns the MQTT connection to the printer; Workhorse exposes read-only `/health`)
 - [x] House Watcher link card, showing whether its devices are demo or live. Real device data waits on Home Assistant ([#11](https://github.com/dan-kirberger/dan-land/issues/11))
 - [x] T3 Code quick-launch card with live reachability and LAN / Tailscale link support ([#23](https://github.com/dan-kirberger/dan-land/issues/23))
+- [x] Weather forecast via the National Weather Service (`api.weather.gov`): compact dashboard tile, dedicated `/weather` page (current, 24h hourly, 7-day + NWS alerts), and Android TV multi-screen Weather view
 - [x] Configurable card layout (edit mode, drag/arrow reorder, Small/Large tile sizes, saved per device in localStorage)
 - [ ] Android TV app for the Shield ([#12](https://github.com/dan-kirberger/dan-land/issues/12)): first sketch in `android-tv/`, not yet tried on a real one. See [07-android-tv.md](07-android-tv.md)
 - [ ] More integrations

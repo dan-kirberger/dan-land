@@ -8,9 +8,16 @@ import {
   resolveDraft,
   serviceConfig,
 } from "@/lib/config/services";
+import {
+  isWeatherEnvManaged,
+  resolveWeatherDraft,
+  weatherConfig,
+  weatherEnvProblem,
+} from "@/lib/config/weather";
 import { ConfigStoreError, updateConfig } from "@/lib/config/store";
 import { isServiceId } from "@/lib/integrations/services";
-import { checkService } from "@/lib/integrations/status";
+import { checkService, checkWeather } from "@/lib/integrations/status";
+import { clearWeatherCache } from "@/lib/integrations/weather/client";
 import type { CheckResult } from "@/lib/integrations/types";
 
 // Every action here is reachable by a direct POST: check isAdmin() first and
@@ -141,6 +148,76 @@ export async function removeService(id: unknown): Promise<SettingsResult> {
       delete stored.links[id];
     });
     revalidatePath("/", "layout");
+    return { saved: true, check: null };
+  });
+}
+
+function parseWeatherDraft(input: unknown): {
+  location: string;
+  label: string;
+} {
+  const { location, label } = (input ?? {}) as Record<string, unknown>;
+  return {
+    location: String(location ?? ""),
+    label: String(label ?? ""),
+  };
+}
+
+export async function testWeather(input: unknown): Promise<SettingsResult> {
+  if (!(await isAdmin())) return SIGNED_OUT;
+
+  return reportStoreErrors(async () => {
+    const config = isWeatherEnvManaged()
+      ? (weatherConfig() ?? {
+          error:
+            weatherEnvProblem() ??
+            "WEATHER_LOCATION isn't configured properly.",
+        })
+      : await resolveWeatherDraft(parseWeatherDraft(input));
+    if ("error" in config) return config;
+    return { saved: false, check: await checkWeather(config) };
+  });
+}
+
+export async function saveWeather(input: unknown): Promise<SettingsResult> {
+  if (!(await isAdmin())) return SIGNED_OUT;
+
+  return reportStoreErrors(async () => {
+    if (isWeatherEnvManaged()) {
+      return {
+        error:
+          "Weather is configured via environment variables. Clear WEATHER_LOCATION to edit it here.",
+      };
+    }
+    const config = await resolveWeatherDraft(parseWeatherDraft(input));
+    if ("error" in config) return config;
+
+    updateConfig((stored) => {
+      stored.weather = {
+        lat: config.lat,
+        lon: config.lon,
+        ...(config.zip ? { zip: config.zip } : {}),
+        ...(config.label ? { label: config.label } : {}),
+      };
+    });
+    clearWeatherCache();
+    revalidatePath("/", "layout");
+    revalidatePath("/weather");
+
+    return { saved: true, check: await checkWeather(config) };
+  });
+}
+
+export async function removeWeather(): Promise<SettingsResult> {
+  if (!(await isAdmin())) return SIGNED_OUT;
+
+  return reportStoreErrors(async () => {
+    updateConfig((stored) => {
+      delete stored.weather;
+    });
+    clearWeatherCache();
+    revalidatePath("/", "layout");
+    revalidatePath("/weather");
     return { saved: true, check: null };
   });
 }

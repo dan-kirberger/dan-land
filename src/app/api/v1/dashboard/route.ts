@@ -9,6 +9,7 @@ import {
   getRecentlyAdded,
 } from "@/lib/integrations/tautulli/client";
 import { getUnraidStatus } from "@/lib/integrations/unraid/client";
+import { getWeatherForecast } from "@/lib/integrations/weather/client";
 import { getWorkhorseStatus } from "@/lib/integrations/workhorse/client";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const [
     activity,
+    weather,
     unraid,
     workhorse,
     printers,
@@ -27,6 +29,7 @@ export async function GET() {
     recent,
   ] = await Promise.all([
     getActivity(),
+    getWeatherForecast(),
     getUnraidStatus(),
     getWorkhorseStatus(),
     getPrinterStatuses(),
@@ -40,6 +43,7 @@ export async function GET() {
   const feed = buildFeed(
     {
       activity,
+      weather,
       unraid,
       workhorse,
       printers,

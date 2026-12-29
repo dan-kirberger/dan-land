@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,8 +42,15 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.onClick as semanticsOnClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,7 +70,12 @@ private val EDGE = 48.dp
 private val GAP = 16.dp
 
 @Composable
-fun DashboardScreen(server: HttpUrl, state: DashboardState, onChangeServer: () -> Unit) {
+fun DashboardScreen(
+    server: HttpUrl,
+    state: DashboardState,
+    onOpenDestination: (String) -> Unit,
+    onChangeServer: () -> Unit,
+) {
     val list = remember { FocusRequester() }
     val sections = state.feed?.sections.orEmpty()
     val loaded = state.feed != null
@@ -94,7 +107,9 @@ fun DashboardScreen(server: HttpUrl, state: DashboardState, onChangeServer: () -
                 item { Message("No services are set up yet. Add them in dan-land's settings, in a browser.") }
             }
             // A repeated key crashes the list, so don't trust the server here
-            items(sections.distinctBy { it.id }, key = { it.id }) { SectionRow(it, server) }
+            items(sections.distinctBy { it.id }, key = { it.id }) {
+                SectionRow(it, server, onOpenDestination)
+            }
             if (ready) {
                 item {
                     Button(
@@ -140,7 +155,11 @@ private fun Header(state: DashboardState) {
 }
 
 @Composable
-private fun SectionRow(section: Section, server: HttpUrl) {
+private fun SectionRow(
+    section: Section,
+    server: HttpUrl,
+    onOpenDestination: (String) -> Unit,
+) {
     val first = remember { FocusRequester() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -159,10 +178,13 @@ private fun SectionRow(section: Section, server: HttpUrl) {
             ) {
                 itemsIndexed(section.items.distinctBy { it.id }, key = { _, item -> item.id }) { index, item ->
                     val modifier = if (index == 0) Modifier.focusRequester(first) else Modifier
+                    val onClick = item.destination
+                        ?.takeIf(::supportsDestination)
+                        ?.let { dest -> { onOpenDestination(dest) } }
                     if (section.layout == "posters") {
-                        PosterCard(item, server, modifier)
+                        PosterCard(item, server, onClick, modifier)
                     } else {
-                        TextCard(item, server, modifier)
+                        TextCard(item, server, onClick, modifier)
                     }
                 }
             }
@@ -180,25 +202,65 @@ private fun Message(text: String) {
     )
 }
 
-/** Cards only take focus so the remote can scroll. The dashboard is read-only. */
+/**
+ * Cards take focus so the remote can scroll. Cards with a supported destination
+ * open a dedicated screen when pressed with D-pad center / Enter.
+ */
 @Composable
-private fun Modifier.focusCard(): Modifier {
+private fun Modifier.focusCard(
+    onClick: (() -> Unit)? = null,
+    onFocusChange: (Boolean) -> Unit = {},
+): Modifier {
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(if (focused) 1.04f else 1f, label = "focus")
     val shape = RoundedCornerShape(12.dp)
+    val activation = if (onClick != null) {
+        Modifier
+            .onKeyEvent { event ->
+                val isSelect = event.key == Key.DirectionCenter ||
+                    event.key == Key.Enter ||
+                    event.key == Key.NumPadEnter
+                if (isSelect && event.type == KeyEventType.KeyUp) {
+                    onClick()
+                    true
+                } else {
+                    false
+                }
+            }
+            .pointerInput(onClick) { detectTapGestures(onTap = { onClick() }) }
+    } else {
+        Modifier
+    }
     return this
         .scale(scale)
-        .onFocusChanged { focused = it.isFocused }
+        .onFocusChanged {
+            focused = it.isFocused
+            onFocusChange(it.isFocused)
+        }
+        .then(activation)
         .focusable()
-        .semantics(mergeDescendants = true) {}
+        .semantics(mergeDescendants = true) {
+            if (onClick != null) {
+                semanticsOnClick {
+                    onClick()
+                    true
+                }
+            }
+        }
         .clip(shape)
         .background(Palette.card)
         .border(if (focused) 2.dp else 1.dp, if (focused) Palette.accent else Palette.border, shape)
 }
 
 @Composable
-private fun TextCard(item: Item, server: HttpUrl, modifier: Modifier) {
-    Row(modifier.size(width = 276.dp, height = 112.dp).focusCard()) {
+private fun TextCard(
+    item: Item,
+    server: HttpUrl,
+    onClick: (() -> Unit)?,
+    modifier: Modifier,
+) {
+    var focused by remember { mutableStateOf(false) }
+    Row(modifier.size(width = 276.dp, height = 112.dp).focusCard(onClick) { focused = it }) {
         if (item.image != null) {
             Artwork(item.image, server, Modifier.fillMaxHeight().width(75.dp))
         }
@@ -206,12 +268,26 @@ private fun TextCard(item: Item, server: HttpUrl, modifier: Modifier) {
             Modifier.weight(1f).fillMaxHeight().padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            Text(
-                item.title,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleSmall,
-            )
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Text(
+                    item.title,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                if (onClick != null) {
+                    Text(
+                        "›",
+                        color = if (focused) Palette.accent else Palette.muted,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+            }
             item.subtitle?.let {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (item.tone != null) {
@@ -233,8 +309,13 @@ private fun TextCard(item: Item, server: HttpUrl, modifier: Modifier) {
 }
 
 @Composable
-private fun PosterCard(item: Item, server: HttpUrl, modifier: Modifier) {
-    Column(modifier.width(120.dp).focusCard()) {
+private fun PosterCard(
+    item: Item,
+    server: HttpUrl,
+    onClick: (() -> Unit)?,
+    modifier: Modifier,
+) {
+    Column(modifier.width(120.dp).focusCard(onClick)) {
         Artwork(item.image, server, Modifier.size(width = 120.dp, height = 180.dp))
         Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
             CardLine(item.title, Palette.text)

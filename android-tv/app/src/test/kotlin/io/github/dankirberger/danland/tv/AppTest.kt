@@ -58,6 +58,7 @@ class AppTest {
 
     private val server = MockWebServer()
     @Volatile private var feed: MockResponse = json(fixture())
+    @Volatile private var weather: MockResponse = json(weatherFixture())
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private lateinit var scenario: ActivityScenario<MainActivity>
 
@@ -69,6 +70,7 @@ class AppTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest) = when (request.url.encodedPath) {
                 "/api/v1/dashboard" -> feed
+                "/api/v1/weather" -> weather
                 "/api/tautulli/image" -> poster(request.url.queryParameter("img").hashCode())
                 else -> MockResponse(code = 404)
             }
@@ -95,6 +97,8 @@ class AppTest {
         shot("dashboard", artwork = true)
 
         press(KeyEvent.KEYCODE_DPAD_DOWN)
+        compose.onNodeWithText("44° · Partly Cloudy").assertIsFocused()
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
         compose.onNodeWithText("demo-nas").assertIsFocused()
         press(KeyEvent.KEYCODE_DPAD_RIGHT)
         compose.onNodeWithText("Workhorse").assertIsFocused()
@@ -113,6 +117,37 @@ class AppTest {
         waitFor("Big Buck Bunny")
     }
 
+    @Test fun opensWeatherForecastFromDashboardAndBrowsesDays() {
+        saveServer()
+        launch()
+        waitFor("Big Buck Bunny")
+
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        compose.onNodeWithText("44° · Partly Cloudy").assertIsFocused()
+        press(KeyEvent.KEYCODE_DPAD_CENTER)
+
+        waitFor("Demo City, US")
+        compose.onNodeWithText("Wind Advisory in effect until 7 PM EST").assertIsDisplayed()
+        compose.onNodeWithText("Hourly").assertIsDisplayed()
+        compose.onNodeWithText("← Dashboard").assertIsFocused()
+        shot("weather")
+
+        // Move down into Hourly, then into 7-Day Forecast and highlight Sunday
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        compose.onNodeWithText("Now").assertIsFocused()
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        compose.onNodeWithText("Today").assertIsFocused()
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        compose.onNodeWithText("Sunday").assertIsFocused()
+        compose.onNodeWithText("Rain likely, mainly after noon.", substring = true).assertIsDisplayed()
+        shot("weather-7day")
+
+        // Remote Back returns straight to the dashboard
+        press(KeyEvent.KEYCODE_BACK)
+        waitFor("Big Buck Bunny")
+    }
+
     @Test fun remembersTheServerAndExplainsWhenItsDown() {
         saveServer()
         feed = MockResponse(code = 500)
@@ -127,6 +162,7 @@ class AppTest {
         compose.onNodeWithText("Big Buck Bunny").assertIsFocused()
 
         // And keeps showing the last data, and your place, if it goes away again
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
         press(KeyEvent.KEYCODE_DPAD_DOWN)
         feed = MockResponse(code = 500)
         compose.mainClock.advanceTimeBy(31_000)

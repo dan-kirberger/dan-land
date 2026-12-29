@@ -11,7 +11,7 @@ A read-only dashboard for the Nvidia Shield, in [`android-tv/`](../android-tv/RE
 - **Kotlin and Compose for TV**, not a WebView. Remote-control focus and scrolling come built in, and the web dashboard is made for a mouse or a finger.
 - **Sideloaded, no Play Store.** Google's new developer verification still [allows installs over adb](https://developer.android.com/developer-verification/guides).
 - **No login**, same as the web dashboard: the network is the boundary. The server address is typed in on the TV and never committed.
-- **Cards don't do anything when pressed.** They take focus so the remote can scroll.
+- **Branching out into subsequent screens.** Summary cards stay scannable on the dashboard row; cards with a known optional `destination` (starting with `"weather"` backed by `GET /api/v1/weather`) open a full TV-optimized detail screen when pressed, and Back returns to the dashboard. Older APKs ignore unknown destinations and keep showing the summary card.
 
 ## Next: controls
 

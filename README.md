@@ -33,7 +33,7 @@ npm install
 npm run dev
 ```
 
-Endpoints: `GET /api/health` (is dan-land up: build version and which integrations are configured) and `GET /api/status` (live check of each configured service), and `GET /api/v1/dashboard` (the whole dashboard as JSON, for the TV app).
+Endpoints: `GET /api/health` (is dan-land up: build version and which integrations are configured), `GET /api/status` (live check of each configured service), `GET /api/v1/dashboard` (the dashboard feed as JSON, for the TV app), and `GET /api/v1/weather` (full NWS current, hourly, 7-day, and alert forecast).
 
 ### Secret scanning (gitleaks)
 
